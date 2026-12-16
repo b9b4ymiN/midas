@@ -1,6 +1,6 @@
 {
   "name": "midas-skills",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Midas's investment-research skills for AI agents",
   "repository": {
