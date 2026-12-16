@@ -1,0 +1,6 @@
+# Test and script dependencies for running the repo's checks (CI and local).
+# Skills are installed one folder at a time and most scripts are stdlib-only;
+# option-flow/scripts/gex_scan.py needs numpy + scipy.
+numpy>=1.26
+scipy>=1.11
+pytest>=8
