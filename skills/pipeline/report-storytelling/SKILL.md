@@ -75,7 +75,7 @@ Read `references/content-pack-contract.md`. Output all three files alongside the
 - `report-storytelling/report-manifest.json`: source and section crosswalk, claim IDs, issues, reproducible arithmetic checks, chart specs and data provenance.
 - `report-storytelling/evidence-review.md`: explicit verification, blocked corrections, trade-offs and what remains uncertain.
 
-Run `python scripts/validate_pack.py <path-to-report-manifest.json>` (path relative to this installed skill's folder for the script). A nonzero exit blocks the BF-Report handoff; do not override it by claiming a pass. The validator checks **document structure and declared arithmetic**, not independent financial correctness or factual truth; primary-source and editorial review are still required.
+Run `python scripts/validate_pack.py <path-to-report-manifest.json>` (path relative to this installed skill's folder for the script). A nonzero exit blocks the BF-Report handoff; do not override it by claiming a pass. The validator checks **document structure, declared arithmetic and proof binding** (schema 1.1: every number in the manuscript bound to a claim, no numbers in words, verified claims pinned to raw evidence in the pack, BLOCKERs closed only by their owner's re-run, checks fed from claim ids). It does not establish independent financial correctness or factual truth; primary-source and editorial review are still required. When P1 fails, bind the number to an upstream claim or remove it; never add a claim just to make the text pass.
 
 ### 6. Handoff to BF-Report, then Stock Grill
 

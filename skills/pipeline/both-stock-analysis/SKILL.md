@@ -202,6 +202,11 @@ Feed it the ~5-year series from the data layer and carry three things forward:
   growth rate built from that same recovery — that is Damodaran's
   double-counting trap and it silently inflates fair value.
 
+Run `normalize.py` with `--strict`. Exit 3 means fewer than 5 years of
+history: the base is `PROVISIONAL` and no growth rate may be stacked on it.
+Fetch more history first; if none exists, carry the base forward labelled
+provisional, value it without stacked growth, and say so in the report.
+
 If earnings cannot be normalised responsibly (too little history, an erratic
 margin, a structurally impaired business), say so plainly and let Step 3 widen
 its scenario range instead of feigning precision.
@@ -359,7 +364,7 @@ Produce the validated **Report-Ready Content Pack** alongside the run artifacts:
 - `report-storytelling/report-manifest.json` — original-section crosswalk, claim/source ledger, arithmetic checks and visual exhibits.
 - `report-storytelling/evidence-review.md` — verification, corrections and remaining uncertainties.
 
-Run `python <installed-report-storytelling-skill-dir>/scripts/validate_pack.py <path-to-report-manifest.json>`. **An unresolved BLOCKER or arithmetic mismatch stops Step 6.** Send the issue to its originating skill, correct that skill's source output, re-run dependent analysis (including Step 5 when impacted), and then repeat Step 5.5. Never allow the editor to repair financial models or strengthen investment conclusions silently. The validator checks declared structures and arithmetic; perform an additional content-coverage and primary-source review because it cannot establish completeness or factual truth.
+Run `python <installed-report-storytelling-skill-dir>/scripts/validate_pack.py <path-to-report-manifest.json>`. **An unresolved BLOCKER, arithmetic mismatch or proof-binding failure (P1–P6: an unbound number in the manuscript, a number in words, a verified claim without raw evidence, a BLOCKER closed by anyone but its owner, a check on retyped inputs) stops Step 6.** Send the issue to its originating skill, correct that skill's source output, re-run dependent analysis (including Step 5 when impacted), and then repeat Step 5.5. Never allow the editor to repair financial models or strengthen investment conclusions silently. The validator checks declared structures, arithmetic and that manuscript numbers are bound to claims; perform an additional content-coverage and primary-source review because it cannot establish completeness or factual truth.
 
 Pass **both** the validated content pack **and original immutable analysis outputs** to BF-Report; retain the original as-of date and data provenance.
 
