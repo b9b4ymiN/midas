@@ -27,7 +27,11 @@ Usage
                --current-revenue 135439918000
   normalize.py --snapshot ... --window 10 --json
 
-Exit codes: 0 ok, 1 not enough data, 2 bad input.
+Exit codes: 0 ok, 1 not enough data, 2 bad input,
+            3 (--strict only) history shorter than a cycle: the base is PROVISIONAL.
+
+Pipeline callers pass --strict so a provisional base stops the run instead of
+flowing into the valuation with a warning nobody reads.
 """
 from __future__ import annotations
 
@@ -263,9 +267,22 @@ def analyse(s: Dict[str, Any], window: int) -> Dict[str, Any]:
         })
 
     passed = sum(1 for g in gates if g["passed"])
-    growth_ok = passed == len(gates)
+    history_ok = n >= MIN_CYCLE_YEARS
+    # A window shorter than a cycle cannot show whether today's margin is a
+    # recovery, so no growth may be stacked on it however the gates read.
+    growth_ok = passed == len(gates) and history_ok
+    if not history_ok:
+        status = "PROVISIONAL"
+    else:
+        status = "ELIGIBLE" if growth_ok else "NOT_ELIGIBLE"
 
-    if not growth_ok:
+    if not history_ok:
+        out["warnings"].append(
+            f"growth stacking refused: {n} year(s) cannot show a full cycle, so "
+            f"the base is PROVISIONAL. Get {MIN_CYCLE_YEARS}+ years before "
+            f"applying any growth rate on top of it."
+        )
+    elif not growth_ok:
         out["warnings"].append(
             f"growth gates {passed}/{len(gates)} — the normalised base already "
             f"assumes a recovery to mid-cycle. Stacking a consensus growth rate "
@@ -324,7 +341,9 @@ def analyse(s: Dict[str, Any], window: int) -> Dict[str, Any]:
         "net_vs_operating_volatility_ratio": distortion,
         "outlier_years": outliers,
         "growth_eligibility": {"gates": gates, "passed": passed,
-                               "of": len(gates), "may_stack_growth": growth_ok},
+                               "of": len(gates), "history_years": n,
+                               "history_ok": history_ok, "status": status,
+                               "may_stack_growth": growth_ok},
         "warnings": out["warnings"],
         "notes": out["notes"],
         "data_fallback_facts": s.get("fallback_count", 0),
@@ -388,8 +407,15 @@ def render(r: Dict[str, Any]) -> str:
     for gate in g["gates"]:
         L.append(f"  [{'PASS' if gate['passed'] else 'FAIL'}] {gate['gate']}")
         L.append(f"         {gate['detail']}")
-    L.append(f"  -> may stack a growth rate on this base: "
-             f"{'YES' if g['may_stack_growth'] else 'NO — post-recovery growth only'}")
+    if not g.get("history_ok", True):
+        L.append(f"  [FAIL] history covers a full cycle (>= {MIN_CYCLE_YEARS} years)")
+        L.append(f"         {g.get('history_years')} year(s) supplied — base is PROVISIONAL")
+        verdict = "NO — history shorter than a cycle; base is provisional"
+    elif g["may_stack_growth"]:
+        verdict = "YES"
+    else:
+        verdict = "NO — post-recovery growth only"
+    L.append(f"  -> may stack a growth rate on this base: {verdict}")
     L.append("")
 
     if r["warnings"]:
@@ -423,6 +449,8 @@ def main() -> int:
     p.add_argument("--window", type=int, default=MAX_USEFUL_YEARS)
     p.add_argument("--json", action="store_true", help="Emit JSON instead of a table")
     p.add_argument("--out", default=None, help="Write JSON here as well")
+    p.add_argument("--strict", action="store_true",
+                   help="Pipeline mode: exit 3 when the history is shorter than a cycle")
     args = p.parse_args()
 
     if not args.snapshot and not args.revenue:
@@ -443,6 +471,10 @@ def main() -> int:
         with open(args.out, "w", encoding="utf-8") as f:
             json.dump(result, f, indent=2, ensure_ascii=False)
     print(json.dumps(result, indent=2, ensure_ascii=False) if args.json else render(result))
+    if args.strict and not result["growth_eligibility"]["history_ok"]:
+        print(f"STRICT: only {result['years_used']} year(s) of history; base is PROVISIONAL "
+              f"(need {MIN_CYCLE_YEARS}+). Stopping the pipeline.", file=sys.stderr)
+        return 3
     return 0
 
 

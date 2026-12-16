@@ -43,7 +43,7 @@ The included deterministic validator supports only a handful of declared arithme
 
 ## Issue contract
 
-Each issue contains `id`, `severity`, `status`, `owner`, `claim_ids`, `explanation`, `suggested_action` and `evidence_refs`. `status` can be `OPEN`, `RESOLVED`, `ACCEPTED_WITH_DISCLOSURE` (for non-blocker only). A `BLOCKER` must be `RESOLVED` before final handoff. Do not hide defects in appendix-only fine print when they materially affect the lead takeaway.
+Each issue contains `id`, `severity`, `status`, `owner`, `claim_ids`, `explanation`, `suggested_action` and `evidence_refs`. `status` can be `OPEN`, `RESOLVED`, `ACCEPTED_WITH_DISCLOSURE` (for non-blocker only). A `BLOCKER` must be `RESOLVED` before final handoff, and only its owner can resolve it: record `resolution {by: <owner>, rerun_artifact: <file from the owner's re-run inside the pack>}`. The editor never resolves a BLOCKER. Do not hide defects in appendix-only fine print when they materially affect the lead takeaway.
 
 ## Provenance examples
 

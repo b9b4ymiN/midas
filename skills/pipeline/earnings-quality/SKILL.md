@@ -144,7 +144,16 @@ python scripts/normalize.py --ticker TU.BK --currency THB \
   --current-revenue 135439918000
 
 python scripts/normalize.py --snapshot ... --json --out normalised.json
+
+# inside the both-stock-analysis pipeline: stop when the history is too short
+python scripts/normalize.py --snapshot ... --json --out normalised.json --strict
 ```
+
+Fewer than 5 years of history never allows a growth rate on top of the base:
+`growth_eligibility.status` is `PROVISIONAL` and the answer is NO whatever the
+other gates say. With `--strict` the script exits 3 in that case; the pipeline
+must stop and fetch more history (or state that the base is provisional and
+value without stacked growth), never continue as if the base were settled.
 
 The script derives margins from absolutes (or the reverse) when only one is
 given, picks the readable unit from the smallest headline figure, and reports

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "report_id": "DEMO-2026-10-20",
   "ticker": "DEMO.BK",
   "as_of": "2026-10-20",
@@ -16,12 +16,15 @@
   ],
   "claims": [
     {"id": "debt_prior", "source_step": "3", "source_ref": "fictional:analysis:year-end", "period": "2025-12-31", "unit": "times", "basis": "net interest-bearing debt / equity, leases excluded", "classification": "DERIVED", "verification": "SOURCE_ONLY", "value": 0.86},
-    {"id": "debt_current", "source_step": "3", "source_ref": "fictional:analysis:Q2", "period": "2026-06-30", "unit": "times", "basis": "net interest-bearing debt / equity, leases excluded", "classification": "DERIVED", "verification": "SOURCE_ONLY", "value": 1.10}
+    {"id": "debt_current", "source_step": "3", "source_ref": "fictional:analysis:Q2", "period": "2026-06-30", "unit": "times", "basis": "net interest-bearing debt / equity, leases excluded", "classification": "DERIVED", "verification": "SOURCE_ONLY", "value": 1.10},
+    {"id": "p_bull", "source_step": "5", "source_ref": "fictional:synthesis:scenarios", "period": "2026-10-20", "unit": "probability", "basis": "bull scenario weight", "classification": "ANALYST_ASSUMPTION", "verification": "SOURCE_ONLY", "value": 0.5},
+    {"id": "p_base", "source_step": "5", "source_ref": "fictional:synthesis:scenarios", "period": "2026-10-20", "unit": "probability", "basis": "base scenario weight", "classification": "ANALYST_ASSUMPTION", "verification": "SOURCE_ONLY", "value": 0.275},
+    {"id": "p_bear", "source_step": "5", "source_ref": "fictional:synthesis:scenarios", "period": "2026-10-20", "unit": "probability", "basis": "bear scenario weight", "classification": "ANALYST_ASSUMPTION", "verification": "SOURCE_ONLY", "value": 0.225}
   ],
   "issues": [],
   "checks": [
-    {"id": "ratio-difference", "kind": "difference", "inputs": {"a": 1.10, "b": 0.86}, "expected": 0.24, "tolerance": 0.000001},
-    {"id": "probability-sum", "kind": "sum", "inputs": {"values": [0.5, 0.275, 0.225]}, "expected": 1.0, "tolerance": 0.000001}
+    {"id": "ratio-difference", "kind": "difference", "input_claims": {"a": "debt_current", "b": "debt_prior"}, "expected": 0.24, "tolerance": 0.000001},
+    {"id": "probability-sum", "kind": "sum", "input_claims": {"values": ["p_bull", "p_base", "p_bear"]}, "expected": 1.0, "tolerance": 0.000001}
   ],
   "visuals": [
     {
