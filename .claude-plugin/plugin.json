@@ -1,6 +1,6 @@
 {
   "name": "midas-skills",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Midas's investment-research agent skills: valuation, compounding, technical timing, and adversarial review, from ticker to sourced HTML report.",
   "author": {
     "name": "b9b4ymiN",
