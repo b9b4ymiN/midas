@@ -402,5 +402,82 @@ class SecondReviewTests(PackCase):
         self.assertTrue(self.has(self.run_with(), "P4"))
 
 
+class TextStartSignTests(unittest.TestCase):
+    """A number at the very start of a text kept its sign. Found while reusing
+    these rules for stock-grill R0-BIND: "25%" in a table cell read as -25."""
+
+    def test_number_at_text_start_is_positive(self):
+        for text, want in (("25%", 25.0), ("7 Key Risks", None), ("99.50 บาท", 99.5), ("-22%", -22.0),
+                           ("–5.0%", -5.0), ("x -3.5%", -3.5)):
+            with self.subTest(text=text):
+                got = [v for _, v, _, _ in module.manuscript_numbers(text)]
+                self.assertEqual(got, [] if want is None else [want])
+
+    def test_text_start_cannot_bind_a_negative_claim(self):
+        errors = []
+        module.check_text("5.0% growth", "t", {"g": claim("g", -5.0, unit="%")}, errors)
+        self.assertTrue(errors)
+
+
+class ReadingRuleTests(unittest.TestCase):
+    """Reading rules shared with stock-grill R0-BIND, tightened after an
+    independent review fooled them."""
+
+    def nums(self, text):
+        return [(v, pct) for _, v, _, pct in module.manuscript_numbers(text)]
+
+    def words(self, text):
+        t = module.reader_text(text)
+        return [m.group() for rx in (module.THAI_WORD_NUMBER, module.EN_WORD_NUMBER) for m in rx.finditer(t)]
+
+    def test_more_minus_signs(self):
+        for sign in ("\u2011", "\u2010", "\u2012", "\uff0d", "\ufe63", "\u25bc", "\u2193"):
+            with self.subTest(sign=hex(ord(sign))):
+                self.assertEqual(self.nums(sign + "25%"), [(-25.0, True)])
+        self.assertEqual(self.nums("13.00\u201113.60 baht"), [(13.0, False), (13.6, False)])
+
+    def test_units_fractions_and_years(self):
+        self.assertEqual(self.nums("margin at 12 pct"), [(12.0, True)])
+        self.assertEqual(self.nums("EV/EBITDA 9\u00d7"), [(9.0, False)])
+        self.assertEqual(self.nums("margin 12\u00bd%"), [(12.5, True)])
+        self.assertEqual(self.nums("forecast 2,099 next year"), [(2099.0, False)])
+        self.assertEqual(self.nums("in 2025 and ปี 2568"), [])
+        self.assertEqual(self.nums("as of 13.08.2026, 52-week range"), [])
+
+    def test_spelled_numbers(self):
+        for text in ("target is forty.", "forty THB", "fourty baht", "a hundred baht", "forty-two",
+                     "\uff46\uff4f\uff52\uff54\uff59 baht", "f\u043erty baht", "สี่สิบ", "ราคาเป้าหมายยี่สิบ"):
+            with self.subTest(text=text):
+                self.assertTrue(self.words(text))
+        for text in ("twenty-first century", "one of the risks", "พันธมิตร", "เรียบร้อย", "ร้อยละ 25",
+                     "1,500 million baht", "COVID-19"):
+            with self.subTest(text=text):
+                self.assertEqual(self.words(text), [])
+
+    def test_second_review_reading(self):
+        # typographic hyphens in standard names are not minus signs
+        for text in ("COVID\u201119", "COVID\u201019", "COVID\u201319", "TFRS\u201116", "56\u20111", "โควิด\u201119"):
+            with self.subTest(text=text):
+                self.assertEqual(self.nums(text), [])
+        # a year after ปี/in, followed by the next clause's currency word
+        self.assertEqual(self.nums("ในปี 2568 บาทแข็งค่าขึ้น"), [])
+        self.assertEqual(self.nums("In 2025 baht strength hurt exports"), [])
+        self.assertEqual(self.nums("rose by 2500 baht"), [(2500.0, False)])
+        # what a reader sees: keycaps, a footnote mark, a letter drawn as a digit
+        self.assertEqual(self.nums("4\ufe0f\u20e35\ufe0f\u20e3 percent"), [(45.0, True)])
+        self.assertEqual(self.nums("\u0e3f21.00\u00b2"), [(21.0, False)])
+        self.assertEqual(self.nums("\u0e3f1O.75"), [(10.75, False)])
+        self.assertEqual(self.nums("H2O and CO2"), [])
+
+    def test_second_review_words(self):
+        for text in ("เจ็ดแสนราย", "ห้าล้าน", "ห้าร้อย", "\U0001d41f\U0001d428\U0001d42b\U0001d42d\U0001d432 baht",
+                     "two dozen baht", "thirty-day", "thirty days"):
+            with self.subTest(text=text):
+                self.assertTrue(self.words(text))
+        for text in ("สามร้อยยอด", "twenty-first", "a dozen peers"):
+            with self.subTest(text=text):
+                self.assertEqual(self.words(text), [])
+
+
 if __name__ == "__main__":
     unittest.main()

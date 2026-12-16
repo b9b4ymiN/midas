@@ -1,0 +1,596 @@
+{
+ "schema_version": "1.1",
+ "report_id": "TU-FIXTURE-2026-08-13",
+ "ticker": "TU.BK",
+ "as_of": "2026-08-13",
+ "language": "en",
+ "audience": "beginner-investor",
+ "upstream_snapshot": "fixture:fictional:tu:2026-08-13",
+ "source_sections": [
+  "executive-summary",
+  "business",
+  "financials",
+  "valuation",
+  "earnings",
+  "technical",
+  "scenarios",
+  "risks",
+  "appendix"
+ ],
+ "sections": [
+  {
+   "id": "executive-summary",
+   "source_ids": [
+    "executive-summary"
+   ],
+   "content_heading": "สรุปสำหรับผู้ลงทุน",
+   "completeness": "COMPLETE"
+  },
+  {
+   "id": "business",
+   "source_ids": [
+    "business"
+   ],
+   "content_heading": "ธุรกิจ",
+   "completeness": "COMPLETE"
+  },
+  {
+   "id": "financials",
+   "source_ids": [
+    "financials"
+   ],
+   "content_heading": "งบการเงิน",
+   "completeness": "COMPLETE"
+  },
+  {
+   "id": "valuation",
+   "source_ids": [
+    "valuation"
+   ],
+   "content_heading": "มูลค่า",
+   "completeness": "COMPLETE"
+  },
+  {
+   "id": "earnings",
+   "source_ids": [
+    "earnings"
+   ],
+   "content_heading": "ผลประกอบการ",
+   "completeness": "COMPLETE"
+  },
+  {
+   "id": "technical",
+   "source_ids": [
+    "technical"
+   ],
+   "content_heading": "จังหวะราคา",
+   "completeness": "COMPLETE"
+  },
+  {
+   "id": "scenarios",
+   "source_ids": [
+    "scenarios"
+   ],
+   "content_heading": "ฉากทัศน์",
+   "completeness": "COMPLETE"
+  },
+  {
+   "id": "risks",
+   "source_ids": [
+    "risks"
+   ],
+   "content_heading": "ความเสี่ยง",
+   "completeness": "COMPLETE"
+  },
+  {
+   "id": "appendix",
+   "source_ids": [
+    "appendix"
+   ],
+   "content_heading": "แหล่งข้อมูล",
+   "completeness": "COMPLETE"
+  }
+ ],
+ "claims": [
+  {
+   "id": "price",
+   "source_step": "0",
+   "source_ref": "fictional:tu:0",
+   "period": "2026-06-30",
+   "unit": "THB",
+   "basis": "last close 13 Aug 2026",
+   "classification": "MARKET_FACT",
+   "verification": "SOURCE_ONLY",
+   "value": 13.4
+  },
+  {
+   "id": "fv_blend",
+   "source_step": "3",
+   "source_ref": "fictional:tu:3",
+   "period": "2026-06-30",
+   "unit": "THB",
+   "basis": "50/50 DCF and relative",
+   "classification": "DERIVED",
+   "verification": "SOURCE_ONLY",
+   "value": 16.8
+  },
+  {
+   "id": "upside",
+   "source_step": "3",
+   "source_ref": "fictional:tu:3",
+   "period": "2026-06-30",
+   "unit": "%",
+   "basis": "fair value vs price, rounded",
+   "classification": "DERIVED",
+   "verification": "SOURCE_ONLY",
+   "value": 25
+  },
+  {
+   "id": "mos_req",
+   "source_step": "5",
+   "source_ref": "fictional:tu:5",
+   "period": "2026-06-30",
+   "unit": "%",
+   "basis": "required margin of safety, cyclical",
+   "classification": "ANALYST_ASSUMPTION",
+   "verification": "SOURCE_ONLY",
+   "value": 20
+  },
+  {
+   "id": "seg_ambient",
+   "source_step": "2",
+   "source_ref": "fictional:tu:2",
+   "period": "2026-06-30",
+   "unit": "%",
+   "basis": "share of gross revenue",
+   "classification": "COMPANY_FACT",
+   "verification": "SOURCE_ONLY",
+   "value": 47.2
+  },
+  {
+   "id": "seg_frozen",
+   "source_step": "2",
+   "source_ref": "fictional:tu:2",
+   "period": "2026-06-30",
+   "unit": "%",
+   "basis": "share of gross revenue",
+   "classification": "COMPANY_FACT",
+   "verification": "SOURCE_ONLY",
+   "value": 27.8
+  },
+  {
+   "id": "seg_pet",
+   "source_step": "2",
+   "source_ref": "fictional:tu:2",
+   "period": "2026-06-30",
+   "unit": "%",
+   "basis": "share of gross revenue",
+   "classification": "COMPANY_FACT",
+   "verification": "SOURCE_ONLY",
+   "value": 14.7
+  },
+  {
+   "id": "seg_va",
+   "source_step": "2",
+   "source_ref": "fictional:tu:2",
+   "period": "2026-06-30",
+   "unit": "%",
+   "basis": "share of gross revenue",
+   "classification": "COMPANY_FACT",
+   "verification": "SOURCE_ONLY",
+   "value": 10.3
+  },
+  {
+   "id": "opm_low",
+   "source_step": "2.5",
+   "source_ref": "fictional:tu:2.5",
+   "period": "2026-06-30",
+   "unit": "%",
+   "basis": "5-year low operating margin",
+   "classification": "DERIVED",
+   "verification": "SOURCE_ONLY",
+   "value": 4.6
+  },
+  {
+   "id": "opm_high",
+   "source_step": "2.5",
+   "source_ref": "fictional:tu:2.5",
+   "period": "2026-06-30",
+   "unit": "%",
+   "basis": "5-year high operating margin",
+   "classification": "DERIVED",
+   "verification": "SOURCE_ONLY",
+   "value": 5.8
+  },
+  {
+   "id": "revenue_ttm",
+   "source_step": "3",
+   "source_ref": "fictional:tu:3",
+   "period": "2026-06-30",
+   "unit": "THB m",
+   "basis": "TTM revenue to 30 Jun 2026",
+   "classification": "COMPANY_FACT",
+   "verification": "SOURCE_ONLY",
+   "value": 135440
+  },
+  {
+   "id": "opm_ttm",
+   "source_step": "3",
+   "source_ref": "fictional:tu:3",
+   "period": "2026-06-30",
+   "unit": "%",
+   "basis": "TTM operating margin",
+   "classification": "DERIVED",
+   "verification": "SOURCE_ONLY",
+   "value": 4.87
+  },
+  {
+   "id": "gpm_ttm",
+   "source_step": "3",
+   "source_ref": "fictional:tu:3",
+   "period": "2026-06-30",
+   "unit": "%",
+   "basis": "TTM gross margin",
+   "classification": "DERIVED",
+   "verification": "SOURCE_ONLY",
+   "value": 19.21
+  },
+  {
+   "id": "debt",
+   "source_step": "3",
+   "source_ref": "fictional:tu:3",
+   "period": "2026-06-30",
+   "unit": "THB m",
+   "basis": "total debt",
+   "classification": "COMPANY_FACT",
+   "verification": "SOURCE_ONLY",
+   "value": 75915
+  },
+  {
+   "id": "cash",
+   "source_step": "3",
+   "source_ref": "fictional:tu:3",
+   "period": "2026-06-30",
+   "unit": "THB m",
+   "basis": "cash and investments",
+   "classification": "COMPANY_FACT",
+   "verification": "SOURCE_ONLY",
+   "value": 14531
+  },
+  {
+   "id": "net_debt",
+   "source_step": "3",
+   "source_ref": "fictional:tu:3",
+   "period": "2026-06-30",
+   "unit": "THB m",
+   "basis": "total debt less cash",
+   "classification": "DERIVED",
+   "verification": "SOURCE_ONLY",
+   "value": 61384
+  },
+  {
+   "id": "fcf_ttm",
+   "source_step": "3",
+   "source_ref": "fictional:tu:3",
+   "period": "2026-06-30",
+   "unit": "THB m",
+   "basis": "TTM free cash flow",
+   "classification": "DERIVED",
+   "verification": "SOURCE_ONLY",
+   "value": 2847
+  },
+  {
+   "id": "fcf_prior",
+   "source_step": "3",
+   "source_ref": "fictional:tu:3",
+   "period": "2026-06-30",
+   "unit": "THB m",
+   "basis": "prior comparable period free cash flow",
+   "classification": "DERIVED",
+   "verification": "SOURCE_ONLY",
+   "value": 9578
+  },
+  {
+   "id": "wacc",
+   "source_step": "3",
+   "source_ref": "fictional:tu:3",
+   "period": "2026-06-30",
+   "unit": "%",
+   "basis": "WACC",
+   "classification": "ANALYST_ASSUMPTION",
+   "verification": "SOURCE_ONLY",
+   "value": 8.1
+  },
+  {
+   "id": "tg",
+   "source_step": "3",
+   "source_ref": "fictional:tu:3",
+   "period": "2026-06-30",
+   "unit": "%",
+   "basis": "terminal growth",
+   "classification": "ANALYST_ASSUMPTION",
+   "verification": "SOURCE_ONLY",
+   "value": 2.5
+  },
+  {
+   "id": "fv_dcf",
+   "source_step": "3",
+   "source_ref": "fictional:tu:3",
+   "period": "2026-06-30",
+   "unit": "THB",
+   "basis": "DCF value per share",
+   "classification": "DERIVED",
+   "verification": "SOURCE_ONLY",
+   "value": 17.2
+  },
+  {
+   "id": "peer_ev_ebitda",
+   "source_step": "3",
+   "source_ref": "fictional:tu:3",
+   "period": "2026-06-30",
+   "unit": "times",
+   "basis": "peer median EV/EBITDA",
+   "classification": "MARKET_FACT",
+   "verification": "SOURCE_ONLY",
+   "value": 7.1
+  },
+  {
+   "id": "fv_rel",
+   "source_step": "3",
+   "source_ref": "fictional:tu:3",
+   "period": "2026-06-30",
+   "unit": "THB",
+   "basis": "relative value per share",
+   "classification": "DERIVED",
+   "verification": "SOURCE_ONLY",
+   "value": 16.1
+  },
+  {
+   "id": "blend_weight",
+   "source_step": "3",
+   "source_ref": "fictional:tu:3",
+   "period": "2026-06-30",
+   "unit": "points of 100",
+   "basis": "weight of each method in the blend",
+   "classification": "ANALYST_ASSUMPTION",
+   "verification": "SOURCE_ONLY",
+   "value": 50
+  },
+  {
+   "id": "tg_shock",
+   "source_step": "3",
+   "source_ref": "fictional:tu:3",
+   "period": "2026-06-30",
+   "unit": "bps",
+   "basis": "sensitivity step on terminal growth",
+   "classification": "ANALYST_ASSUMPTION",
+   "verification": "SOURCE_ONLY",
+   "value": 50
+  },
+  {
+   "id": "tg_shock_move",
+   "source_step": "3",
+   "source_ref": "fictional:tu:3",
+   "period": "2026-06-30",
+   "unit": "THB",
+   "basis": "fair value move per 50 bps",
+   "classification": "DERIVED",
+   "verification": "SOURCE_ONLY",
+   "value": 1.4
+  },
+  {
+   "id": "entry_low",
+   "source_step": "4.5",
+   "source_ref": "fictional:tu:4.5",
+   "period": "2026-06-30",
+   "unit": "THB",
+   "basis": "entry zone low",
+   "classification": "ANALYST_ASSUMPTION",
+   "verification": "SOURCE_ONLY",
+   "value": 13.0
+  },
+  {
+   "id": "entry_high",
+   "source_step": "4.5",
+   "source_ref": "fictional:tu:4.5",
+   "period": "2026-06-30",
+   "unit": "THB",
+   "basis": "entry zone high",
+   "classification": "ANALYST_ASSUMPTION",
+   "verification": "SOURCE_ONLY",
+   "value": 13.6
+  },
+  {
+   "id": "stop",
+   "source_step": "4.5",
+   "source_ref": "fictional:tu:4.5",
+   "period": "2026-06-30",
+   "unit": "THB",
+   "basis": "technical stop",
+   "classification": "ANALYST_ASSUMPTION",
+   "verification": "SOURCE_ONLY",
+   "value": 12.4
+  },
+  {
+   "id": "target1",
+   "source_step": "4.5",
+   "source_ref": "fictional:tu:4.5",
+   "period": "2026-06-30",
+   "unit": "THB",
+   "basis": "first technical target",
+   "classification": "ANALYST_ASSUMPTION",
+   "verification": "SOURCE_ONLY",
+   "value": 16.0
+  },
+  {
+   "id": "r_multiple",
+   "source_step": "4.5",
+   "source_ref": "fictional:tu:4.5",
+   "period": "2026-06-30",
+   "unit": "times",
+   "basis": "reward to risk",
+   "classification": "DERIVED",
+   "verification": "SOURCE_ONLY",
+   "value": 2.4
+  },
+  {
+   "id": "tgt_bull",
+   "source_step": "5",
+   "source_ref": "fictional:tu:5",
+   "period": "2026-06-30",
+   "unit": "THB",
+   "basis": "bull case ~24 months",
+   "classification": "ANALYST_ASSUMPTION",
+   "verification": "SOURCE_ONLY",
+   "value": 21.0
+  },
+  {
+   "id": "tgt_base",
+   "source_step": "5",
+   "source_ref": "fictional:tu:5",
+   "period": "2026-06-30",
+   "unit": "THB",
+   "basis": "base case ~24 months",
+   "classification": "ANALYST_ASSUMPTION",
+   "verification": "SOURCE_ONLY",
+   "value": 16.8
+  },
+  {
+   "id": "tgt_bear",
+   "source_step": "5",
+   "source_ref": "fictional:tu:5",
+   "period": "2026-06-30",
+   "unit": "THB",
+   "basis": "bear case ~24 months",
+   "classification": "ANALYST_ASSUMPTION",
+   "verification": "SOURCE_ONLY",
+   "value": 10.5
+  },
+  {
+   "id": "ret_bull",
+   "source_step": "5",
+   "source_ref": "fictional:tu:5",
+   "period": "2026-06-30",
+   "unit": "%",
+   "basis": "bull return vs price, rounded",
+   "classification": "DERIVED",
+   "verification": "SOURCE_ONLY",
+   "value": 55
+  },
+  {
+   "id": "ret_bear",
+   "source_step": "5",
+   "source_ref": "fictional:tu:5",
+   "period": "2026-06-30",
+   "unit": "%",
+   "basis": "bear return vs price, rounded",
+   "classification": "DERIVED",
+   "verification": "SOURCE_ONLY",
+   "value": -22
+  },
+  {
+   "id": "p_bull",
+   "source_step": "5",
+   "source_ref": "fictional:tu:5",
+   "period": "2026-06-30",
+   "unit": "probability",
+   "basis": "bull weight",
+   "classification": "ANALYST_ASSUMPTION",
+   "verification": "SOURCE_ONLY",
+   "value": 0.25
+  },
+  {
+   "id": "p_base",
+   "source_step": "5",
+   "source_ref": "fictional:tu:5",
+   "period": "2026-06-30",
+   "unit": "probability",
+   "basis": "base weight",
+   "classification": "ANALYST_ASSUMPTION",
+   "verification": "SOURCE_ONLY",
+   "value": 0.55
+  },
+  {
+   "id": "p_bear",
+   "source_step": "5",
+   "source_ref": "fictional:tu:5",
+   "period": "2026-06-30",
+   "unit": "probability",
+   "basis": "bear weight",
+   "classification": "ANALYST_ASSUMPTION",
+   "verification": "SOURCE_ONLY",
+   "value": 0.2
+  },
+  {
+   "id": "horizon",
+   "source_step": "5",
+   "source_ref": "fictional:tu:5",
+   "period": "2026-06-30",
+   "unit": "months",
+   "basis": "scenario horizon",
+   "classification": "ANALYST_ASSUMPTION",
+   "verification": "SOURCE_ONLY",
+   "value": 24
+  },
+  {
+   "id": "tg_breaker",
+   "source_step": "5",
+   "source_ref": "fictional:tu:5",
+   "period": "2026-06-30",
+   "unit": "%",
+   "basis": "thesis-breaker terminal growth",
+   "classification": "ANALYST_ASSUMPTION",
+   "verification": "SOURCE_ONLY",
+   "value": 2.0
+  },
+  {
+   "id": "net_debt_goal",
+   "source_step": "5",
+   "source_ref": "fictional:tu:5",
+   "period": "2026-06-30",
+   "unit": "THB m",
+   "basis": "conviction builder net debt",
+   "classification": "ANALYST_ASSUMPTION",
+   "verification": "SOURCE_ONLY",
+   "value": 55000
+  }
+ ],
+ "issues": [],
+ "checks": [
+  {
+   "id": "net-debt",
+   "kind": "difference",
+   "input_claims": {
+    "a": "debt",
+    "b": "cash"
+   },
+   "expected": 61384,
+   "tolerance": 0.5
+  },
+  {
+   "id": "probabilities",
+   "kind": "sum",
+   "input_claims": {
+    "values": [
+     "p_bull",
+     "p_base",
+     "p_bear"
+    ]
+   },
+   "expected": 1.0,
+   "tolerance": 1e-06
+  },
+  {
+   "id": "upside",
+   "kind": "pct_change",
+   "input_claims": {
+    "previous": "price",
+    "current": "fv_blend"
+   },
+   "expected": 25.373134,
+   "tolerance": 0.01
+  }
+ ],
+ "visuals": [],
+ "disclaimer": "Fictional test fixture for stock-grill R0-BIND. Not financial advice."
+}

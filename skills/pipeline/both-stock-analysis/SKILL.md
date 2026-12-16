@@ -395,8 +395,14 @@ attacked.
 Hand `stock-grill` the HTML file Step 6 produced:
 
 ```bash
-python skills/stock-grill/scripts/read_report.py [TICKER]_BF-Report.html
+python skills/stock-grill/scripts/read_report.py [TICKER]_BF-Report.html \
+  --manifest report-storytelling/report-manifest.json --strict
 ```
+
+R0-BIND (`--manifest`) refuses any figure in the HTML that is not a claim in Step
+5.5's pack. When it fires, add the figure upstream as a claim (or remove it from
+the report), re-run Step 5.5, then re-render Step 6. Never add a claim to the
+manifest just to make R0 pass.
 
 It runs **R0 first** — a mechanical pass over the document's self-agreement:
 does the current price match across §3 and §5, do the scenario probabilities sum

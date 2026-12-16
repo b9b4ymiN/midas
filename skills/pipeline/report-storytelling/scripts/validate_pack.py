@@ -57,19 +57,26 @@ CHECK_INPUT_KEYS = {
 
 # Markdown emphasis/code marks are removed before scanning so "_99.50_" is seen.
 MARKUP = str.maketrans({c: " " for c in "_*~`"})
+# Letters that look like Latin ones, so "fоrty baht" with a Cyrillic о is still
+# read as forty. Full-width forms (ｆｏｒｔｙ, －) are folded with NFKC.
+CONFUSABLES = str.maketrans("аеорсухіјѕԁԛԝАВЕКМНОРСТХІЈЅοΑΒΕΖΗΙΚΜΝΟΡΤΥΧ\u2010\u2011\u2012",
+                            "aeopcyxijsdqwABEKMHOPCTXIJSoABEZHIKMNOPTYX---")
+# Signs a reader takes as minus: hyphen-minus, minus, dashes, non-breaking and
+# figure dashes, full-width and small hyphen-minus, and a down marker.
+SIGNS = "-\u2212\u2013\u2014\u2010\u2011\u2012\uff0d\ufe63\u25bc\u2193"
 # No \w in the lookbehind: Thai letters are \w, and a number glued to Thai text
 # ("เป้าหมาย99.50บาท") must still be seen. ASCII letters or digits before a number
 # mean it is part of a label such as PR9, Q3, H1 or FY25; currency prefixes are
 # split off first (CURRENCY_PREFIX) so "THB99.50" is still read.
 NUMBER = re.compile(r"(?<![0-9A-Za-z.])\d{1,3}(?:,\d{3})+(?:\.\d+)?|(?<![0-9A-Za-z.])\d+(?:\.\d+)?|(?<![0-9A-Za-z])\.\d+")
 CURRENCY_PREFIX = re.compile(r"(THB|USD|US\$|HK\$|S\$|HKD|EUR|JPY|CNY|SGD|Bt|Rs|TP|FV|EPS|DPS|BVPS|PE|PBV|P/E|P/BV|\$|฿|€|£)(?=[\d.])", re.I)
-UNIT_RX = (r"(?:%|บาท|สตางค์|ล้าน|พันล้าน|ร้อย|พัน|แสน|หมื่น|เท่า|ต่อหุ้น|จุด|เปอร์เซ็นต์|ดอลลาร์|เยน|หยวน|ยูโร|x\b|THB|USD|฿|baht|"
+UNIT_RX = (r"(?:%|pct\b|\u00d7|บาท|สตางค์|ล้าน|พันล้าน|ร้อย|พัน|แสน|หมื่น|เท่า|ต่อหุ้น|จุด|เปอร์เซ็นต์|ดอลลาร์|เยน|หยวน|ยูโร|x\b|THB|USD|฿|baht|"
            r"dollars?|million|billion|trillion|bn\b|mn\b|m\b|pp\b|bps\b|percent|per cent|per share|times\b|points?\b)")
 UNIT_AFTER = re.compile(r"\s*" + UNIT_RX, re.I)
 # A number glued to ASCII letters is a label (PR9, Q3, FY25) unless a unit follows it: PE15.2x, Bt1.5bn.
 GLUED_WITH_UNIT = re.compile(r"(?<=[A-Za-z])(?=\d[\d,]*(?:\.\d+)?\s*" + UNIT_RX + ")", re.I)
 UNIT_BEFORE = re.compile(r"(THB|USD|US\$|EUR|\$|฿|€|£|ร้อยละ)\s*$")
-PERCENT_AFTER = re.compile(r"\s*(%|เปอร์เซ็นต์|จุดเปอร์เซ็นต์|percent|per cent|pp\b|percentage points?)", re.I)
+PERCENT_AFTER = re.compile(r"\s*(%|เปอร์เซ็นต์|จุดเปอร์เซ็นต์|percent|per cent|pct\b|pp\b|percentage points?)", re.I)
 PERCENT_BEFORE = re.compile(r"ร้อยละ\s*$")
 AMOUNT_AFTER = re.compile(r"\s*(บาท|ล้าน|พันล้าน|THB|baht|million|billion|bn\b|mn\b|m\b)", re.I)
 PERCENT_UNITS = {"%", "percent", "pct", "pp", "percentage points"}
@@ -92,7 +99,8 @@ SHORT_YEAR = (r"(?:ปี|พ\.ศ\.|ค\.ศ\.)\s*\d{2}(?![\d.,])" + NO_UNIT +
               r"|(?:\bQ[1-4]|\b[1-4]Q?)\s*/\s*\d{2}(?:\d{2})?\b|\bFY\s*'?\d{2}(?:\d{2})?(?:\s*[-/]\s*\d{2,4})?\b"
               r"|\b(?:19|20|24|25|26)\d{2}\s*[-\u2013/]\s*\d{2}\b(?![-/])")
 # Standards, index and form names: TFRS 16, IFRS 9, ISO 9001, SET50, โควิด-19, 56-1, 56-2.
-NAMES = (r"\b(?:T?FRS|IFRS|IAS|TAS|ISO|SET|sSET|MAI|COVID)\s*-?\s*\d+\b|โควิด\s*-?\s*19|\b56-[12]\b")
+NAMES = (r"\b(?:T?FRS|IFRS|IAS|TAS|ISO|SET|sSET|MAI|COVID)\s*[-\u2010-\u2014]?\s*\d+\b"
+         r"|โควิด\s*[-\u2010-\u2014]?\s*19|\b56[-\u2010-\u2014][12]\b")
 # Text that is not data: links, dates, times, footnote marks, labels, phone numbers.
 # URLs stop at the first non-URL character (Thai text, a space, or a Markdown bracket).
 NOT_PROSE = re.compile(
@@ -100,27 +108,36 @@ NOT_PROSE = re.compile(
     r"|\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?:[T ]\d{2}:\d{2}(?::\d{2})?)?"
     rf"|\d{{1,2}}\s*{THAI_MONTH}\s*(?:\d{{2,4}})?|{THAI_MONTH}\s*\d{{2,4}}"
     rf"|\d{{1,2}}\s+{EN_MONTH}\s+\d{{4}}|{EN_MONTH}\s+\d{{1,2}},?\s+\d{{4}}|{EN_MONTH}\s+\d{{4}}"
-    r"|\b\d{1,2}/\d{1,2}/\d{2,4}\b"
+    r"|\b\d{1,2}/\d{1,2}/\d{2,4}\b|\b\d{1,2}\.\d{1,2}\.(?:19|20|25|26)\d{2}\b"
+    r"|\b52[\s-]*(?:weeks?|wks?)\b|52\s*สัปดาห์"
     r"|\b(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d)?\b(?!\s*" + UNIT_RX + ")"
     r"|\b(?:[01]?\d|2[0-3])\.[0-5]\d\s*น\."
     r"|\[\^[0-9A-Za-z_-]{1,20}\]"
     r"|\b0\d{1,2}-\d{3}-\d{3,4}\b|\+66\s?\d[\d\s-]{7,}"
     r"|" + LABEL + r"|" + SHORT_YEAR + r"|" + NAMES, re.I)
 YEAR_RANGES = ((1900, 2100), (2400, 2700))  # Gregorian and Buddhist-era years
+YEAR_BEFORE = re.compile(r"(?:ปี|พ\.ศ\.|ค\.ศ\.|\bin|\bsince|\byear|\bFY)\s*$", re.I)
 THAI_NUM_WORD = r"(?:หนึ่ง|เอ็ด|สอง|ยี่|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า|สิบ|ร้อย|พัน|หมื่น|แสน|ล้าน)"
 THAI_DIGIT_WORD = r"(?:หนึ่ง|สอง|ยี่|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า|สิบ)"
 THAI_WORD_NUMBER = re.compile(
     rf"{THAI_DIGIT_WORD}(?:สิบ|ร้อย|พัน|หมื่น|แสน|ล้าน){THAI_NUM_WORD}+"          # ห้าพันสามร้อยล้าน (not สามร้อยยอด)
     rf"|{THAI_DIGIT_WORD}{THAI_NUM_WORD}*\s*(?:บาท|สตางค์|เปอร์เซ็นต์|เท่า|ต่อหุ้น)"     # ห้าบาท, สองเท่า
     rf"|ร้อยละ\s*{THAI_NUM_WORD}+"                                                   # ร้อยละเจ็ด
-    r"|(?<![\d.,])(?<!\d )(?:ร้อย|พัน|หมื่น|แสน)(?:ล้าน)?\s*(?:บาท|เปอร์เซ็นต์|ต่อหุ้น)")  # ร้อยบาท, พันล้านบาท
+    r"|(?<![\d.,])(?<!\d )(?:ร้อย|พัน|หมื่น|แสน)(?:ล้าน)?\s*(?:บาท|เปอร์เซ็นต์|ต่อหุ้น)"  # ร้อยบาท, พันล้านบาท
+    r"|(?:หนึ่ง|สอง|ยี่|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า)สิบ"                                 # สี่สิบ, with or without a unit
+    r"|(?:หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า|สิบ)(?:ร้อย(?!ยอด)|พัน|หมื่น|แสน|ล้าน)")  # ห้าล้าน, เจ็ดแสนราย
 EN_NUM = (r"(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|"
-          r"sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|"
-          r"hundred|thousand|million|billion|trillion)")
+          r"sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fourty|fifty|sixty|seventy|eighty|ninety|"
+          r"hundred|thousand|million|billion|trillion|dozen)")
 EN_WORD_NUMBER = re.compile(
     rf"(?<![\d.,])(?<!\d )\b(?!(?:hundred|thousand|million|billion|trillion)\b){EN_NUM}(?:[\s-]+(?:and[\s-]+)?{EN_NUM})*[\s-]+"
     r"(?:hundred|thousand|million|billion|trillion|baht|percent|per cent|times(?!\s+(?:a|an|per|each)\b)"
-    r"|dollars?|per share|points?)\b", re.I)
+    r"|dollars?|THB|bht|satang|per share|points?)\b"
+    # 13 and up in words carry no other meaning in a report, with or without a unit
+    r"|(?<![\w-])(?:thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|fou?rty|fifty|"
+    r"sixty|seventy|eighty|ninety)(?:[\s-]+(?:one|two|three|four|five|six|seven|eight|nine))?"
+    r"(?!\w|-(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)\b)"
+    r"|\ban?\s+(?:hundred|thousand|million|billion|dozen)\s+(?:baht|THB|dollars?|percent|per cent|per share)\b", re.I)
 RAW_MAGIC = (b"%PDF", b"<html", b"<HTML", b"<!DOCTYPE", b"<!doctype", b"PK\x03\x04")
 UPSTREAM_OWNERS = {
     "har-to-api", "business-narrative", "business-drivers", "earnings-quality", "company-valuation",
@@ -486,16 +503,27 @@ def reader_text(text: str) -> str:
     (zero-width space, joiners) removed, every Unicode digit (Thai, full-width,
     superscript) written as ASCII, Markdown emphasis removed."""
     text = html.unescape(text)
-    out = []
+    out: list[str] = []
     for ch in text:
-        if unicodedata.category(ch) == "Cf":
-            continue
+        if unicodedata.category(ch) == "Cf" or ch in "\ufe0e\ufe0f\u20e3":
+            continue  # 4️⃣5️⃣ is 45
         if not ch.isascii():
+            if unicodedata.decomposition(ch).startswith(("<super>", "<sub>")) and out and out[-1] in "0123456789.":
+                out.append(" ")  # ฿21.00² is 21.00 and a footnote mark, not 21.002
             d = unicodedata.digit(ch, None)
             if d is not None:
                 ch = str(d)
+            elif unicodedata.category(ch) == "No" and unicodedata.numeric(ch, None) is not None:
+                # a vulgar fraction: 12½ is 12.5, not 12 and noise
+                frac = f"{unicodedata.numeric(ch):.4f}".rstrip("0")
+                ch = frac[1:] if out and out[-1].isdigit() else frac
+            elif "\uff01" <= ch <= "\uff5e" or "\ufe50" <= ch <= "\ufe6b" or "\U0001d400" <= ch <= "\U0001d7ff":
+                ch = unicodedata.normalize("NFKC", ch)
         out.append(ch)
-    return "".join(out).translate(MARKUP)
+    t = "".join(out).translate(MARKUP).translate(CONFUSABLES)
+    # a letter drawn like a digit inside a number: ฿1O.75, 2l.40
+    t = re.sub(r"(?<=\d)[Oo](?=\d|[.,]\d)|(?<=\d[.,])[Oo](?=\d)|(?<=[฿$])[Oo](?=[.,]?\d)", "0", t)
+    return re.sub(r"(?<=\d)[lI](?=\d|[.,]\d)|(?<=\d[.,])[lI](?=\d)|(?<=[฿$])[lI](?=[.,]?\d)", "1", t)
 
 
 def manuscript_numbers(text: str):
@@ -514,7 +542,9 @@ def manuscript_numbers(text: str):
         # sign: a minus/dash right before the number (not a range like 4.6-5.8),
         # or accounting brackets around an amount: (50) ล้านบาท
         prev = t[start - 1] if start > 0 else ""
-        if prev in "-−–—" and (start < 2 or not t[start - 2].isdigit()):
+        # `prev and`: "" is in every string, so without it a number at the very
+        # start of a text ("25%", "7 Key Risks") was read as negative.
+        if prev and prev in SIGNS and (start < 2 or not t[start - 2].isdigit()):
             value, lit = -value, "-" + lit
         elif prev == "(" and after.startswith(")") and AMOUNT_AFTER.match(after[1:]):
             value, lit = -value, f"({lit})"
@@ -523,7 +553,10 @@ def manuscript_numbers(text: str):
         tail = t[rng.end():rng.end() + 24] if rng else after
         has_unit = (bool(UNIT_AFTER.match(after)) or bool(UNIT_BEFORE.search(before))
                     or (rng is not None and bool(UNIT_AFTER.match(tail))))
-        if not has_unit and "." not in lit:
+        if (has_unit and "." not in lit and "," not in lit and YEAR_BEFORE.search(before)
+                and not PERCENT_AFTER.match(after) and any(lo <= value <= hi for lo, hi in YEAR_RANGES)):
+            continue  # ในปี 2568 บาทแข็งค่า, in 2025 baht strength: the unit is the next sentence's word
+        if not has_unit and "." not in lit and "," not in lit:  # 2,099 is never a year
             v = abs(value)
             if any(lo <= v <= hi for lo, hi in YEAR_RANGES) or (value.is_integer() and 0 <= value <= 12):
                 continue  # year, list item or section number with no unit
