@@ -28,8 +28,17 @@ You do **not build** the valuation, narrative, or trade plan — you consume the
 **Primary input: the BF-Report HTML file that `both-stock-analysis` produced.**
 
 ```bash
-python scripts/read_report.py /path/to/TICKER_BF-Report.html
+python scripts/read_report.py /path/to/TICKER_BF-Report.html \
+  --manifest /path/to/report-storytelling/report-manifest.json --strict
 ```
+
+`--manifest` turns on **R0-BIND**: every figure a reader can see in the HTML must
+be a claim (or a proved check result) in Step 5.5's content pack, read with the
+same rules as `validate_pack.py`; the exceptions and open limits are listed in
+`references/r0-consistency.md`. `bf-report` renders the evidence pack; a figure it adds on
+its own is refused. `--strict` (pipeline mode) makes a missing manifest a high
+finding. A standalone report with no pack still gets every other R0 check, and
+the output says plainly that R0-BIND did not run.
 
 Grilling the report rather than a remembered analysis matters for two reasons.
 The document is what will actually be acted on, so it is the thing that has to
@@ -83,7 +92,7 @@ to a section you can cite.
 
 | Round | What it does | Method source |
 |---|---|---|
-| **R0 Consistency** | Does the report agree with itself? Price consistent across sections, probabilities sum to 100, targets anchored to the §3 fair value, every figure sourced. **Mechanical — run the script.** | `scripts/read_report.py` |
+| **R0 Consistency** | Does the report agree with itself and with its evidence pack? Every figure is a Step 5.5 claim (R0-BIND), no figure in words, price consistent across sections, probabilities sum to 100, targets anchored to the §3 fair value, sources a reader can open. **Mechanical — run the script.** | `scripts/read_report.py` |
 | **R1 Pre-mortem** | "In 12 months this stock is down 40% embarrassingly — why? top 3" **User writes first, then you reveal** (independence) | Klein — prospective hindsight |
 | **R2 Sensitivity attack** | Take the input that moves fair value the most and challenge whether it is defensible | valuation's own grid |
 | **R3 Variant perception** | "What is the market pricing in? Where do you differ, across 5 dimensions? Why are you right and the market wrong?" | CFA Institute |
