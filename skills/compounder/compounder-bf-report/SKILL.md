@@ -69,6 +69,12 @@ Carry them as superscript class markers linked to the evidence appendix, not as 
 
 A reader must be able to move from a major conclusion → market/growth evidence → economic translation → interpretation → supporting/contradicting evidence → original source. Every material number is sourced, derived, estimated, or explicitly unverified. The report must reveal what is known, inferred, and unresolved without turning the framework into a mechanical score.
 
+Before handoff, run the language check on the finished file; a non-zero exit means the page's `<html lang>` or its prose is not the run's language:
+
+```bash
+python <this skill>/scripts/midas_route.py check-html <report>.html --route run/<TICKER>-<DATE>/route.json --line future-compounder
+```
+
 It must also pass the template's self-check: headings that are questions, no technical term used before it is explained, no bracketed evidence tag left in the body, and a stated date for the next review.
 
 The artifact itself must pass four checks that have nothing to do with the argument and everything to do with whether it can be read: the file is **self-contained** (every asset a `data:` URI, no remote `src`), it renders in **both light and dark**, it works on a **mobile** screen at 360px with a table of contents that opens and closes, and it prints without splitting a table or a callout across pages.

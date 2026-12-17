@@ -14,6 +14,11 @@ Usage
 
 Exit code 0 = the pack may be handed downstream; 1 = it may not.
 
+The run directory (or the directory a single pack sits in) must hold the
+route.json the run wrote at its start, naming this line, future-compounder.
+A both-stock-analysis run cannot borrow these packs, and these packs cannot be
+validated as if they were one (midas_route.py beside this file has the rule).
+
 stdlib only, no install.
 """
 from __future__ import annotations
@@ -733,6 +738,33 @@ def report(path: str) -> int:
     return 1 if errors else 0
 
 
+def _route_module():
+    """midas_route.py, vendored beside this file (an installed skill gets only
+    its own folder; scripts/run-tests.sh keeps the copies identical)."""
+    import importlib.util
+    here = os.path.dirname(os.path.abspath(__file__))
+    spec = importlib.util.spec_from_file_location("midas_route_fc", os.path.join(here, "midas_route.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)  # type: ignore[union-attr]
+    return mod
+
+
+def check_route(run: str) -> int:
+    """The run's route.json says this is a future-compounder run."""
+    mr = _route_module()
+    path = os.path.join(run, "route.json")
+    route, errors = mr.load_route(path)
+    if route is not None:
+        errors = mr.route_errors(route, ["future-compounder"])
+    if errors:
+        print("[FAIL]    route")
+        for e in errors:
+            print(f"           - {e}")
+        return 1
+    print(f"[OK]      route  (future-compounder, documents in '{route['language']}')")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("path", help="a pack .json, or a run directory")
@@ -741,9 +773,9 @@ def main() -> int:
     args = ap.parse_args()
 
     if os.path.isdir(args.path):
-        rc = run_dir(args.path, args.stage)
+        rc = check_route(args.path) | run_dir(args.path, args.stage)
     else:
-        rc = report(args.path)
+        rc = check_route(os.path.dirname(os.path.abspath(args.path))) | report(args.path)
 
     print()
     print("PASS — pack(s) may be handed downstream" if rc == 0
