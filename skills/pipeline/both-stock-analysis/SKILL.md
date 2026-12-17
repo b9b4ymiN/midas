@@ -1,26 +1,18 @@
 ---
 name: both-stock-analysis
 description: >
-  End-to-end equity research workflow that analyzes a stock the way Aswath Damodaran
-  would — bridging the business narrative to the numbers — and ends with a filing-grade
-  HTML research document. Use this skill WHENEVER the user gives a stock ticker or company name
-  and wants the full picture of what it is worth today: "full stock analysis", "deep dive on
-  NVDA's valuation", "build an investment thesis", "research CPALL and write me a report",
-  or any request that combines valuation + earnings + an investment plan + a written report.
-  When the user names a stock but not the question ("analyze PTT", "should I invest in PTT"),
-  ask first: "Do you want to know what it is worth now, or whether the business can keep compounding for years?"
-  This skill orchestrates twelve construction sub-skills in sequence — business-narrative,
-  business-drivers, earnings-quality, company-valuation, peer-impact, earnings-recap,
-  earnings-preview, growth-outlook, bf-tech-analysis, investment-synthesis, report-storytelling, and bf-report —
-  over one shared har-to-api data snapshot, and ends by handing the finished report to
-  stock-grill. ALWAYS confirm
-  the market first (Thai / US / other)
-  so the correct exchange suffix, currency, and country-risk parameters are used. Prefer
-  this over running the individual finance skills separately whenever the user wants the
-  complete analysis or a finished report as the deliverable.
+  End-to-end equity research workflow that values one stock Damodaran style, from business
+  narrative to numbers, and ends with a filing-grade HTML report. Use when the user wants what a
+  stock is worth today and a plan: "full stock analysis", "build an investment thesis",
+  "research CPALL and write me a report". Prefer it over the single finance skills when the
+  user wants the whole analysis or a finished report. When the user names a stock but not the
+  question ("analyze PTT"), ask first:
+  "Do you want to know what it is worth now, whether the business can keep compounding for years, or to study it stage by stage and approve each stage against your own return target?"
+  Confirm the market first (Thai / US / other).
   Not for: whether the business can keep compounding for many years, which is
-  future-compounder's question (route there, do not blend the two verdicts); attacking a
-  thesis you already have, which is stock-grill.
+  future-compounder's question; a stage-by-stage study approved at each gate against your own
+  return target, which is
+  quality-equity-research; attacking a thesis you already have, which is stock-grill.
 ---
 
 # Both Stock Analysis

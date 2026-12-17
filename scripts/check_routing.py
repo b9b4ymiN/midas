@@ -16,10 +16,15 @@ phrases that ask it) and fails when:
   RT4 two lines own the same phrase;
   RT5 lines.json and midas_route.py (the run contract) list different lines;
   RT6 the vendored copies of midas_route.py differ;
-  RT7 any other skill's description claims a phrase owned by the line it does
-      not belong to (skills under skills/compounder/ belong to
-      future-compounder, all others to both-stock-analysis), outside a
-      "Not for:" sentence.
+  RT7 any other skill's description claims a phrase owned by a line it does
+      not belong to, outside a "Not for:" sentence. A skill belongs to the
+      line whose lines.json "family" folder is the longest prefix of its path
+      (skills/compounder/ -> future-compounder, skills/quality-equity-research/
+      -> quality-equity-research, everything else under skills/ ->
+      both-stock-analysis).
+  RT8 a line's or the router's description is longer than 1024 characters,
+      the Agent Skills limit (agentskills.io/specification); a client may cut
+      it, and the closing "Not for:" sentence is the part that goes first.
 
 Usage: python scripts/check_routing.py [repo-root]     exit 0 pass, 1 fail.
 stdlib only.
@@ -32,10 +37,13 @@ import re
 import sys
 from pathlib import Path
 
+MAX_DESCRIPTION = 1024  # Agent Skills spec: description max 1024 characters
+
 ROUTE_COPIES = ("skills/pipeline/report-storytelling/scripts/midas_route.py",
                 "skills/compounder/future-compounder/scripts/midas_route.py",
                 "skills/stock-grill/scripts/midas_route.py",
-                "skills/compounder/compounder-bf-report/scripts/midas_route.py")
+                "skills/compounder/compounder-bf-report/scripts/midas_route.py",
+                "skills/quality-equity-research/scripts/midas_route.py")
 
 
 def description(skill_md: str) -> str:
@@ -63,6 +71,17 @@ def _norm(text: str) -> str:
     return re.sub(r"\s+", " ", text.lower().replace("\u2011", "-"))
 
 
+def _family(rel: str, lines: list[dict]) -> str:
+    """The line a skill at `rel` works for: the longest lines.json "family"
+    folder that `rel` sits in; both-stock-analysis when none does."""
+    best, owner = "", "both-stock-analysis"
+    for x in lines:
+        fam = x.get("family", "")
+        if fam and rel.startswith(fam) and len(fam) > len(best):
+            best, owner = fam, x["line"]
+    return owner
+
+
 def check(root: Path) -> list[str]:
     errors: list[str] = []
     reg = json.loads((root / "skills/midas/references/lines.json").read_text(encoding="utf-8"))
@@ -83,6 +102,9 @@ def check(root: Path) -> list[str]:
         if not desc:
             errors.append(f"RT2 {x['line']}: no description in {x['skill']}")
             continue
+        if len(desc) > MAX_DESCRIPTION:
+            errors.append(f"RT8 {x['line']}: description is {len(desc)} characters; the Agent Skills limit is "
+                          f"{MAX_DESCRIPTION}, and a client that cuts it drops the 'Not for:' sentence first")
         head, sep, not_for = desc.partition("Not for:")
         if not sep:
             errors.append(f"RT2 {x['line']}: description has no closing 'Not for:' sentence")
@@ -109,7 +131,7 @@ def check(root: Path) -> list[str]:
         if md.resolve() in line_skills:
             continue
         rel = md.relative_to(root).as_posix()
-        family = "future-compounder" if rel.startswith("skills/compounder/") else "both-stock-analysis"
+        family = _family(rel, lines)
         head = _norm(description(md.read_text(encoding="utf-8")).partition("Not for:")[0])
         for phrase, line in owner.items():
             if line != family and line in names and re.search(rf"(?<![a-z0-9]){re.escape(phrase)}", head):
@@ -117,6 +139,9 @@ def check(root: Path) -> list[str]:
                               f"skill belongs to {family}; move it into a 'Not for:' sentence or drop it")
 
     router = (root / "skills/midas/SKILL.md").read_text(encoding="utf-8")
+    if len(description(router)) > MAX_DESCRIPTION:
+        errors.append(f"RT8 router: skills/midas/SKILL.md description is {len(description(router))} characters; "
+                      f"the Agent Skills limit is {MAX_DESCRIPTION}")
     table = router.partition("## Which line")[2].partition("\n## ")[0]
     if not table:
         errors.append("RT3 router: skills/midas/SKILL.md has no '## Which line' section")
