@@ -34,13 +34,13 @@ def test_route_is_required(tmp_path, target):
 
 @pytest.mark.parametrize("target", ["dir", "file"])
 def test_other_line_is_refused(tmp_path, target):
-    for line in ("both-stock-analysis", "report-storytelling"):
+    for line in ("both-stock-analysis", "quality-equity-research", "report-storytelling"):
         rc, out = run(tmp_path, {**ROUTE, "line": line}, target)
         assert rc == 1 and "[FAIL]    route" in out and "lines do not share packs" in out
 
 
 @pytest.mark.parametrize("change", [{"schema": "x"}, {"language": "klingon"}, {"question": ""},
-                                    {"line": "quality-equity-research"}])
+                                    {"line": "no-such-line"}])
 def test_bad_route_is_refused(tmp_path, change):
     rc, out = run(tmp_path, {**ROUTE, **change})
     assert rc == 1 and "[FAIL]    route" in out

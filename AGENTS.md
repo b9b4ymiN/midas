@@ -7,7 +7,7 @@
 
 - **One skill = one folder** under `skills/` containing `SKILL.md` (required) + optional `references/`, `scripts/`, `assets/`, `agents/`
 - **Minimum frontmatter:** `name` (lowercase-hyphen, unique in the repo) + `description`
-- **`description` = the trigger** — write it "pushy", state explicitly when to use it; use a YAML folded block scalar `>` when it spans multiple sentences (see `both-stock-analysis` in `~/.agents/skills/` as an example)
+- **`description` = the trigger** — write it "pushy", state explicitly when to use it; use a YAML folded block scalar `>` when it spans multiple sentences (see `both-stock-analysis` in `~/.agents/skills/` as an example); at most 1024 characters (Agent Skills spec; `scripts/check_routing.py` RT8 enforces it for the three line skills and the router)
 - **Default = model-invoked.** If a skill is user-invoked only (slash command, should not auto-load into the ambient prompt) → add `disable-model-invocation: true`
 - **Path is cosmetic** — the `name` in frontmatter is the key the CLI uses; nesting is allowed up to 3 levels deep
 - **SKILL.md ≤ ~500 lines** — beyond that, split into `references/*.md` with "when-to-read" pointers; use the thin-SKILL / fat-reference split (see `investment-research-workflow`)
@@ -16,7 +16,7 @@
 ## Language
 
 - **This repo is English-standard.** All skill source (SKILL.md, references) is written in English.
-- Runtime output is in the language the user asked for, else the language they wrote in (`route.json` `language`, `th` or `en`), never chosen by the stock's market. Defined once in `skills/midas/SKILL.md` *Document language*; checked by `midas_route.py` (vendored byte-identical in report-storytelling, future-compounder, compounder-bf-report and stock-grill; `scripts/check_routing.py` fails if the copies differ).
+- Runtime output is in the language the user asked for, else the language they wrote in (`route.json` `language`, `th` or `en`), never chosen by the stock's market. Defined once in `skills/midas/SKILL.md` *Document language*; checked by `midas_route.py` (vendored byte-identical in report-storytelling, future-compounder, compounder-bf-report, stock-grill and quality-equity-research; `scripts/check_routing.py` fails if the copies differ).
 
 ## Vocabulary
 

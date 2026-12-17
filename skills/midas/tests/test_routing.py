@@ -23,7 +23,9 @@ FILES = ("scripts/check_routing.py", "skills/midas/SKILL.md", "skills/midas/refe
          "skills/compounder/future-compounder/scripts/midas_route.py",
          "skills/stock-grill/scripts/midas_route.py",
          "skills/compounder/compounder-bf-report/scripts/midas_route.py",
-         "skills/compounder/compounder-accumulation-plan/SKILL.md")
+         "skills/compounder/compounder-accumulation-plan/SKILL.md",
+         "skills/quality-equity-research/SKILL.md",
+         "skills/quality-equity-research/scripts/midas_route.py")
 
 
 @pytest.fixture
@@ -129,7 +131,8 @@ def test_registry_must_match_run_contract(repo):
 
 @pytest.mark.parametrize("copy", ["skills/compounder/future-compounder/scripts/midas_route.py",
                                   "skills/stock-grill/scripts/midas_route.py",
-                                  "skills/compounder/compounder-bf-report/scripts/midas_route.py"])
+                                  "skills/compounder/compounder-bf-report/scripts/midas_route.py",
+                                  "skills/quality-equity-research/scripts/midas_route.py"])
 def test_vendored_copies_must_be_identical(repo, copy):
     with (repo / copy).open("a", encoding="utf-8") as f:
         f.write("\nTH_MIN_SHARE = 0.0\n")
@@ -317,7 +320,8 @@ def test_not_for_must_be_the_last_sentence(repo):
 
 
 @pytest.mark.parametrize("skill", ["skills/pipeline/both-stock-analysis/SKILL.md",
-                                   "skills/compounder/future-compounder/SKILL.md"])
+                                   "skills/compounder/future-compounder/SKILL.md",
+                                   "skills/quality-equity-research/SKILL.md"])
 def test_line_descriptions_ask_the_tie_break(repo, skill):
     tie = json.loads((REPO / "skills/midas/references/lines.json").read_text(encoding="utf-8"))["tie_break"]
     edit(repo, skill, tie, "Which one?")
@@ -330,3 +334,108 @@ def test_other_skills_cannot_claim_another_lines_question(repo):
          "It gives a fair value. It reads what the share price")
     rc, out = run(repo)
     assert rc == 1 and "RT7 skills/compounder/compounder-accumulation-plan" in out, out
+
+
+# --- Phase 2: quality-equity-research is the third line ---------------------
+
+QER = "skills/quality-equity-research/SKILL.md"
+
+
+def test_three_lines_in_registry_and_run_contract():
+    reg = json.loads((REPO / "skills/midas/references/lines.json").read_text(encoding="utf-8"))
+    assert [x["line"] for x in reg["lines"]] == list(mr.RESEARCH_LINES) == [
+        "both-stock-analysis", "future-compounder", "quality-equity-research"]
+
+
+@pytest.mark.parametrize("phrase", ["fair value", "target price", "DCF", "compounder", "100-bagger"])
+def test_qer_description_cannot_claim_the_other_lines(repo, phrase):
+    edit(repo, QER, "Use when the user wants", f"Gives a {phrase} read. Use when the user wants")
+    rc, out = run(repo)
+    assert rc == 1 and "RT1 quality-equity-research" in out, out
+
+
+@pytest.mark.parametrize("skill,line", [("skills/pipeline/both-stock-analysis/SKILL.md", "both-stock-analysis"),
+                                        ("skills/compounder/future-compounder/SKILL.md", "future-compounder")])
+@pytest.mark.parametrize("phrase", ["stage by stage", "return target", "investment mandate", "approval gate"])
+def test_other_lines_cannot_claim_the_staged_question(repo, skill, line, phrase):
+    text = (repo / skill).read_text(encoding="utf-8")
+    anchor = "description: "
+    i = text.index(anchor) + len(anchor)
+    (repo / skill).write_text(text[:i] + f"Also runs a {phrase} study. " + text[i:], encoding="utf-8")
+    rc, out = run(repo)
+    assert rc == 1 and f"RT1 {line}" in out, out
+
+
+@pytest.mark.parametrize("skill,old", [
+    ("skills/pipeline/both-stock-analysis/SKILL.md", "which is\n  quality-equity-research"),
+    ("skills/compounder/future-compounder/SKILL.md", "which is quality-equity-research")])
+def test_not_for_must_name_quality_equity_research(repo, skill, old):
+    edit(repo, skill, old, old.replace("quality-equity-research", "a staged study"))
+    rc, out = run(repo)
+    assert rc == 1 and "does not name quality-equity-research" in out, out
+
+
+def test_qer_not_for_must_name_both_other_lines(repo):
+    edit(repo, QER, "which is\n  future-compounder's question", "which is\n  another line's question")
+    rc, out = run(repo)
+    assert rc == 1 and "RT2 quality-equity-research" in out and "future-compounder" in out, out
+
+
+def test_router_table_must_list_qer(repo):
+    edit(repo, "skills/midas/SKILL.md", "| `quality-equity-research` | Does this quality business",
+         "| `quality-equity-research` | Is this business good")
+    rc, out = run(repo)
+    assert rc == 1 and "RT3" in out and "quality-equity-research" in out, out
+
+
+def test_qer_skill_registered_in_plugin():
+    plugin = json.loads((REPO / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
+    assert "./skills/quality-equity-research" in plugin["skills"]
+
+
+@pytest.mark.parametrize("skill,line,anchor", [
+    ("skills/pipeline/both-stock-analysis/SKILL.md", "both-stock-analysis", "End-to-end equity research"),
+    ("skills/compounder/future-compounder/SKILL.md", "future-compounder", "Use when the question"),
+    (QER, "quality-equity-research", "Use when the user wants")])
+def test_line_description_within_agent_skills_limit(repo, skill, line, anchor):
+    edit(repo, skill, anchor, "Padding words. " * 70 + anchor)
+    rc, out = run(repo)
+    assert rc == 1 and f"RT8 {line}" in out, out
+
+
+def test_router_description_within_agent_skills_limit(repo):
+    edit(repo, "skills/midas/SKILL.md", "description: ", "description: " + "Padding words. " * 70)
+    rc, out = run(repo)
+    assert rc == 1 and "RT8 router" in out, out
+
+
+def test_line_descriptions_fit_today():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("ck", REPO / "scripts/check_routing.py")
+    ck = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ck)
+    reg = json.loads((REPO / "skills/midas/references/lines.json").read_text(encoding="utf-8"))
+    for x in reg["lines"]:
+        n = len(ck.description((REPO / x["skill"]).read_text(encoding="utf-8")))
+        assert n <= 1024, (x["line"], n)
+
+
+def add_skill(root, rel, description):
+    p = root / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(f"---\nname: x\ndescription: {description}\n---\n", encoding="utf-8")
+
+
+@pytest.mark.parametrize("phrase", ["investment mandate", "stage by stage", "return target"])
+def test_valuation_family_skill_cannot_claim_the_staged_question(repo, phrase):
+    add_skill(repo, "skills/pipeline/some-helper/SKILL.md", f"Use for a {phrase} study of one stock.")
+    rc, out = run(repo)
+    assert rc == 1 and "RT7 skills/pipeline/some-helper/SKILL.md" in out and "belongs to both-stock-analysis" in out, out
+
+
+def test_skill_under_qer_folder_belongs_to_qer(repo):
+    add_skill(repo, "skills/quality-equity-research/helper/SKILL.md", "Use for a stage by stage study.")
+    assert run(repo)[0] == 0
+    add_skill(repo, "skills/quality-equity-research/helper/SKILL.md", "Gives a fair value for the stage.")
+    rc, out = run(repo)
+    assert rc == 1 and "belongs to quality-equity-research" in out, out

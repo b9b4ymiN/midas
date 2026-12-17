@@ -18,9 +18,9 @@ The gates read this file: a pack from one line is refused by another line's
 gate, and a document whose prose is not in the declared language is refused.
 
 This file is vendored byte-identical into every skill that runs the check
-(report-storytelling, future-compounder, stock-grill) because an installed
-skill only gets its own folder. `scripts/run-tests.sh` fails if the copies
-differ.
+(report-storytelling, future-compounder, compounder-bf-report, stock-grill,
+quality-equity-research) because an installed skill only gets its own
+folder. `scripts/check_routing.py` (RT6) fails if the copies differ.
 
 CLI
 ---
@@ -45,7 +45,7 @@ SCHEMA = "midas-route-v1"
 
 # Research lines own a run end to end. Entry points are skills a user may
 # start on their own (router "How to choose"), which still declare a route.
-RESEARCH_LINES = ("both-stock-analysis", "future-compounder")
+RESEARCH_LINES = ("both-stock-analysis", "future-compounder", "quality-equity-research")
 ENTRY_POINTS = ("report-storytelling",)
 LINES = RESEARCH_LINES + ENTRY_POINTS
 

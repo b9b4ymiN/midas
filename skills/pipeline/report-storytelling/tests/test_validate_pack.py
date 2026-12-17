@@ -601,12 +601,16 @@ class LanguageRouteTests(PackCase):
         self.route(line="future-compounder")
         self.assertTrue(any(e.startswith("R1") and "future-compounder" in e for e in self.run_with()))
 
+    def test_staged_line_route_cannot_hand_its_pack_here(self):
+        self.route(line="quality-equity-research")
+        self.assertTrue(any(e.startswith("R1") and "quality-equity-research" in e for e in self.run_with()))
+
     def test_route_language_must_equal_pack_language(self):
         self.route(language="en")
         self.assertTrue(any(e.startswith("R1") and "route.json says 'en'" in e for e in self.run_with()))
 
     def test_route_fields_are_required(self):
-        for change in ({"schema": "v0"}, {"line": "quality-equity-research"}, {"question": ""},
+        for change in ({"schema": "v0"}, {"line": "no-such-line"}, {"question": ""},
                        {"reason": None}, {"language": "fr"}):
             with self.subTest(change=change):
                 self.route(**change)

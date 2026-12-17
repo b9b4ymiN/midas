@@ -1,0 +1,11 @@
+{
+  "review": {
+    "status": "PENDING",
+    "mode": null,
+    "reviewer": null,
+    "notes": null
+  },
+  "material_claim_coverage_review": null,
+  "decision_consistency_review": null,
+  "reports": []
+}

@@ -1,0 +1,43 @@
+{
+  "stage": "P01",
+  "security_id": null,
+  "as_of": null,
+  "execution_status": "NOT_STARTED",
+  "evidence_status": "PENDING",
+  "verification_status": "NOT_RUN",
+  "analytical_outcome": "NOT_ASSESSED",
+  "authorization": {
+    "status": "PENDING",
+    "approved_by": null,
+    "approved_at": null,
+    "decision_ref": null,
+    "stages": []
+  },
+  "artifacts": {},
+  "route": null,
+  "narratives": null,
+  "numbers": null,
+  "verification_log": null,
+  "source_registry": null,
+  "claim_registry": null,
+  "dataset": null,
+  "mandate": null,
+  "criteria": {},
+  "calculations": [],
+  "findings": [],
+  "conditions": [],
+  "permitted_next_tasks": [],
+  "upstream": {},
+  "verdict": null,
+  "investment_tests": {},
+  "decision_inputs": {},
+  "business_story": null,
+  "story_review": {
+    "reviewer": null,
+    "mode": null,
+    "checks": {}
+  },
+  "proof_registry": null,
+  "report_bindings": null,
+  "final_report": null
+}

@@ -15,12 +15,13 @@
 
 Midas is a collection of investment-research skills for AI agents. It helps you move from a ticker to a sourced thesis, a valuation, a conditional plan, and a self-contained HTML report. It can then challenge that work before you commit capital.
 
-Midas contains **two research lines that answer two different questions**, and you choose one by what you are actually asking:
+Midas contains **three research lines that answer three different questions**, and you choose one by what you are actually asking:
 
 - **“What is this worth today?”** → the **valuation line** (`both-stock-analysis`), which bridges the business story to a fair value, a scenario range, and an entry plan.
 - **“Can this keep compounding for years?”** → the **compounding line** (`future-compounder`), which asks whether the next dollar the company reinvests still earns a good return, and for how long. It produces no fair value, target price, or entry timing by design.
+- **“Does this quality business meet my own return target, if I study it one stage at a time?”** → the **staged line** (`quality-equity-research`), five gated stages (business, moat, financial forensics, growth, intrinsic value) where you approve each stage plan and each gate before the next, and can resume from the last approved gate.
 
-Both lines share the same data layer, so their facts agree. Their conclusions stay separate on purpose: a company can be a fine compounder at a bad price, or cheap and unable to compound.
+The lines share the same data layer, so their facts agree. Their conclusions stay separate on purpose: a company can be a fine compounder at a bad price, or cheap and unable to compound.
 
 You do not need to remember all the skill names. Start with `/midas` (`/midas-skills:midas` if you installed the Claude Code plugin), describe what you want in normal language, and it will point you to the right workflow.
 
@@ -61,7 +62,7 @@ claude plugin marketplace add b9b4ymiN/midas
 claude plugin install midas-skills@midas
 ```
 
-Midas is not yet listed in Anthropic's plugin directory, so add it by GitHub repo first; once it is listed there, this collapses to a single `claude plugin install midas-skills` (or `/plugin install midas-skills` inside a session). Restart your session afterward so the new skills appear. This installs all **24 skills** — there is no partial-install option for the plugin path; use the `npx skills` method below if you only want a few.
+Midas is not yet listed in Anthropic's plugin directory, so add it by GitHub repo first; once it is listed there, this collapses to a single `claude plugin install midas-skills` (or `/plugin install midas-skills` inside a session). Restart your session afterward so the new skills appear. This installs all **28 skills** — there is no partial-install option for the plugin path; use the `npx skills` method below if you only want a few.
 
 Skills installed this way are namespaced under the plugin: the router becomes `/midas-skills:midas`, and any skill named elsewhere in this document (e.g. `future-compounder`) resolves to `midas-skills:future-compounder`.
 
@@ -128,6 +129,7 @@ You can write requests in normal language. Slash commands are useful for user-in
 |---|---|---|
 | A complete investment report | `Run a full analysis of CPALL.BK and produce the final BF-Report.` | `both-stock-analysis` → full research pipeline and HTML BF-Report |
 | A long-horizon compounding verdict | `Can CPALL.BK keep compounding for the next ten years?` | `future-compounder` → evidence on returns, reinvestment, and duration, with potential and confidence reported separately |
+| A staged study you approve gate by gate | `Use quality-equity-research on SET:NNCL, stage by stage, against my return target.` | `quality-equity-research` → a Business Story per stage with proof receipts, stopping at each gate for your approval |
 | A focused valuation | `Estimate the fair value of NVDA using DCF, relative valuation, and SOTP where applicable.` | `company-valuation` → blended fair value and sensitivity grid |
 | A Minervini-style setup review | `Run the Minervini SEPA process on AAPL.` | `minervini-sepa` → four-gate SEPA assessment and conditional setup |
 | A dealer-positioning / gamma read | `What does option flow say about NVDA right now?` | `option-flow` → sticky/slippery regime, call/put walls, and a stop-vs-noise-band check |
@@ -194,6 +196,23 @@ The result separates three things a single rating would blur together: how large
 
 This line deliberately excludes DCF, fair value, target price, entry timing, and position sizing. Use the valuation line for those.
 
+## How a staged study works
+
+The staged line asks whether one quality business passes your own return target at today's price, and you approve every step. `quality-equity-research` runs it:
+
+```text
+Intake: route.json (line, document language, your question) + your investment mandate
+→ P01 business            what does it sell, who pays, and why?
+→ P02 moat                what protects it, and what evidence says otherwise?
+→ P03 financial forensics do the reported numbers hold up as cash?
+→ P04 growth              where does growth come from, and what is priced in?
+→ P05 intrinsic value     at today's price, does it meet your return target?
+```
+
+Each stage writes a plain-language Business Story in your document language, and stops at a gate. `validate_gate.py` refuses the gate until its proof receipts, hashes, route and language checks pass, and the next stage starts only after you approve the stage plan and the gate. A run can resume from the last approved gate.
+
+This line gives no one-shot finished report; use the valuation line for that, and the compounding line for whether the business can keep compounding for many years.
+
 ## Choose the right skill
 
 | Your question | Use |
@@ -201,6 +220,7 @@ This line deliberately excludes DCF, fair value, target price, entry timing, and
 | “I do not know where to start.” | `/midas` (`/midas-skills:midas` if installed as a plugin) |
 | “Give me the full picture and a finished report.” | `both-stock-analysis` |
 | “Can this company keep compounding for a decade?” | `future-compounder` |
+| “Study it one stage at a time and check it against my own return target.” | `quality-equity-research` |
 | “What business is this company really in?” | `business-identity-scope` |
 | “Is that growth the market, or share, or acquisitions?” | `market-growth-intelligence` |
 | “How does one store or one customer actually make money?” | `business-economic-engine` |
@@ -229,7 +249,7 @@ New to the terminology? **DCF** values expected cash flows; **SOTP** values busi
 
 ## Skill reference
 
-The repository currently contains **24 skills**. Start with the router when you are uncertain; enter one of the two orchestrators for end-to-end work; reach a construction skill directly for one focused question.
+The repository currently contains **28 skills**. Start with the router when you are uncertain; enter one of the three line skills for end-to-end work; reach a construction skill directly for one focused question.
 
 ### Start here
 
@@ -243,6 +263,7 @@ The repository currently contains **24 skills**. Start with the router when you 
 
 - **[both-stock-analysis](./skills/pipeline/both-stock-analysis/SKILL.md)** — coordinates the complete ticker-to-report workflow, including the eleven construction sub-skills and the final adversarial review.
 - **[future-compounder](./skills/compounder/future-compounder/SKILL.md)** — coordinates the compounding investigation across its six sub-skills, and reports how large the compounding could be, how mature the evidence is, and how confident the conclusion can be as three separate verdicts.
+- **[quality-equity-research](./skills/quality-equity-research/SKILL.md)** — runs five gated stages (P01 business to P05 intrinsic value), stops at each gate for your approval, checks every gate with its own validators (proof receipts, report bindings, the route and document language), and can resume from the last approved gate.
 
 ### Construction: eleven focused skills
 
@@ -323,6 +344,7 @@ skills/
 ├── har-to-api/             traceable and replayable data layer
 ├── pipeline/               valuation orchestrator plus 11 construction skills
 ├── compounder/             compounding orchestrator plus 6 construction skills
+├── quality-equity-research/ staged research line (five gated stages)
 ├── stock-grill/            adversarial review
 ├── minervini-sepa/         standalone SEPA system
 └── option-flow/            standalone dealer-positioning (GEX) read

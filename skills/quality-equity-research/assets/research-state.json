@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.1.0",
+  "security": {
+    "id": null,
+    "ticker": null,
+    "exchange": null,
+    "share_class": null,
+    "isin": null,
+    "company": null,
+    "reporting_currency": null,
+    "trading_currency": null
+  },
+  "as_of": null,
+  "sector_adapters": [],
+  "horizon_months": [
+    6,
+    24
+  ],
+  "capability_register": {},
+  "dataset_version": null,
+  "assumption_version": null,
+  "stages": {
+    "P01": {
+      "plan_approval": null,
+      "report_approval": null,
+      "gate": null,
+      "execution_status": "NOT_STARTED",
+      "evidence_status": "PENDING",
+      "verification_status": "NOT_RUN",
+      "analytical_outcome": "NOT_ASSESSED",
+      "authorization_status": "PENDING"
+    },
+    "P02": {
+      "plan_approval": null,
+      "report_approval": null,
+      "gate": null,
+      "execution_status": "NOT_STARTED",
+      "evidence_status": "PENDING",
+      "verification_status": "NOT_RUN",
+      "analytical_outcome": "NOT_ASSESSED",
+      "authorization_status": "PENDING"
+    },
+    "P03": {
+      "plan_approval": null,
+      "report_approval": null,
+      "gate": null,
+      "execution_status": "NOT_STARTED",
+      "evidence_status": "PENDING",
+      "verification_status": "NOT_RUN",
+      "analytical_outcome": "NOT_ASSESSED",
+      "authorization_status": "PENDING"
+    },
+    "P04": {
+      "plan_approval": null,
+      "report_approval": null,
+      "gate": null,
+      "execution_status": "NOT_STARTED",
+      "evidence_status": "PENDING",
+      "verification_status": "NOT_RUN",
+      "analytical_outcome": "NOT_ASSESSED",
+      "authorization_status": "PENDING"
+    },
+    "P05": {
+      "plan_approval": null,
+      "report_approval": null,
+      "gate": null,
+      "execution_status": "NOT_STARTED",
+      "evidence_status": "PENDING",
+      "verification_status": "NOT_RUN",
+      "analytical_outcome": "NOT_ASSESSED",
+      "authorization_status": "PENDING"
+    }
+  },
+  "tasks": [],
+  "verified_findings": [],
+  "open_questions": [],
+  "red_flags": [],
+  "repair_nodes": [],
+  "source_ids": [],
+  "next_allowed_tasks": [
+    "INTAKE"
+  ],
+  "mode": "DEEP_RESEARCH",
+  "mandate_version": null,
+  "current_gate_manifests": {}
+}
