@@ -16,7 +16,10 @@ for t in $(find skills -path '*/tests/test_*.sh' | sort); do
   run "$t" bash "$t"
 done
 
-for d in skills/midas/tests skills/compounder/tests skills/har-to-api/tests skills/pipeline/report-storytelling/tests skills/stock-grill/tests; do
+# One list, used both to run pytest and to check that it covers every test file.
+PYTEST_DIRS="skills/midas/tests skills/compounder/tests skills/har-to-api/tests skills/pipeline/report-storytelling/tests skills/stock-grill/tests skills/quality-equity-research/tests"
+
+for d in $PYTEST_DIRS; do
   run "pytest $d" python3 -m pytest -q "$d"
 done
 
@@ -26,10 +29,11 @@ run "routing (lines apart, one language rule, identical midas_route.py copies)" 
 # Pytest directories must cover every test_*.py file, so a new suite is not
 # silently skipped.
 for f in $(find skills -path '*/tests/test_*.py' | sort); do
-  case "$f" in
-    skills/midas/tests/*|skills/compounder/tests/*|skills/har-to-api/tests/*|skills/pipeline/report-storytelling/tests/*|skills/stock-grill/tests/*) ;;
-    *) echo "== unlisted pytest file: $f"; failed+=("unlisted $f") ;;
-  esac
+  covered=0
+  for d in $PYTEST_DIRS; do
+    case "$f" in "$d"/*) covered=1 ;; esac
+  done
+  if [ "$covered" -eq 0 ]; then echo "== unlisted pytest file: $f"; failed+=("unlisted $f"); fi
 done
 
 if [ ${#failed[@]} -gt 0 ]; then
