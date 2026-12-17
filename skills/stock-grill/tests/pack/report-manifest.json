@@ -23,7 +23,7 @@
    "source_ids": [
     "executive-summary"
    ],
-   "content_heading": "สรุปสำหรับผู้ลงทุน",
+   "content_heading": "Summary for investors",
    "completeness": "COMPLETE"
   },
   {
@@ -31,7 +31,7 @@
    "source_ids": [
     "business"
    ],
-   "content_heading": "ธุรกิจ",
+   "content_heading": "Business",
    "completeness": "COMPLETE"
   },
   {
@@ -39,7 +39,7 @@
    "source_ids": [
     "financials"
    ],
-   "content_heading": "งบการเงิน",
+   "content_heading": "Financials",
    "completeness": "COMPLETE"
   },
   {
@@ -47,7 +47,7 @@
    "source_ids": [
     "valuation"
    ],
-   "content_heading": "มูลค่า",
+   "content_heading": "Valuation",
    "completeness": "COMPLETE"
   },
   {
@@ -55,7 +55,7 @@
    "source_ids": [
     "earnings"
    ],
-   "content_heading": "ผลประกอบการ",
+   "content_heading": "Earnings",
    "completeness": "COMPLETE"
   },
   {
@@ -63,7 +63,7 @@
    "source_ids": [
     "technical"
    ],
-   "content_heading": "จังหวะราคา",
+   "content_heading": "Price timing",
    "completeness": "COMPLETE"
   },
   {
@@ -71,7 +71,7 @@
    "source_ids": [
     "scenarios"
    ],
-   "content_heading": "ฉากทัศน์",
+   "content_heading": "Scenarios",
    "completeness": "COMPLETE"
   },
   {
@@ -79,7 +79,7 @@
    "source_ids": [
     "risks"
    ],
-   "content_heading": "ความเสี่ยง",
+   "content_heading": "Risks",
    "completeness": "COMPLETE"
   },
   {
@@ -87,7 +87,7 @@
    "source_ids": [
     "appendix"
    ],
-   "content_heading": "แหล่งข้อมูล",
+   "content_heading": "Sources",
    "completeness": "COMPLETE"
   }
  ],

@@ -101,10 +101,10 @@ The 3–5 assumptions that move the answer most, ranked by impact, each with dir
 
 ---
 
-## Thai Investor & Mobile Requirements
+## Language, Thai Readers & Mobile Requirements
 
-- For reports intended for Thai investors, write the report in **Thai** unless the user explicitly asks for English.
-- Explain the Key Investment Insight in Thai plain language before using technical terms.
+- Write the report in `route.json` `language` and set `<html lang>` to it. The language is the user's ask, else the language they wrote in; it is never chosen from the stock's market.
+- In a Thai report, explain the Key Investment Insight in Thai plain language before using technical terms.
 - Keep English finance terms only where they are common and useful (e.g., DCF, SOTP, WACC), and define them briefly when needed.
 - The HTML must be responsive on mobile: KPI cards wrap, tables do not force page-level horizontal scrolling, Thai text does not clip, and the first viewport remains readable.
 - For wide tables, wrap them in a scroll container or simplify columns on mobile.

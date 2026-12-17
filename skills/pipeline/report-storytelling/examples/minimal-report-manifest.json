@@ -28,14 +28,14 @@
   ],
   "visuals": [
     {
-      "id": "debt-trend", "question": "Did the debt-to-equity ratio rise?",
+      "id": "debt-trend", "question": "ภาระหนี้สุทธิต่อทุนสูงขึ้นหรือไม่",
       "takeaway_title": "ภาระหนี้สุทธิต่อทุนสูงขึ้นในตัวอย่างสมมติ",
       "chart_type": "bar", "classification": "DERIVED", "unit": "times",
       "period": "2025 year-end vs 2026 H1", "basis": "same net IBD / equity definition",
       "source_claim_ids": ["debt_prior", "debt_current"],
       "data": [{"label": "Dec 2025", "value": 0.86, "claim_id": "debt_prior"}, {"label": "Jun 2026", "value": 1.10, "claim_id": "debt_current"}],
-      "source_note": "Fictional fixture; not actual stock data",
-      "text_fallback": "The ratio rose from 0.86 to 1.10 times in this fictional example."
+      "source_note": "ตัวอย่างสมมติ ไม่ใช่ข้อมูลหุ้นจริง",
+      "text_fallback": "อัตราส่วนเพิ่มจาก 0.86 เป็น 1.10 เท่าในตัวอย่างสมมตินี้"
     }
   ],
   "disclaimer": "Research and educational output only. Not financial advice."

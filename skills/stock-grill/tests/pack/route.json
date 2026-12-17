@@ -1,0 +1,7 @@
+{
+  "schema": "midas-route-v1",
+  "line": "both-stock-analysis",
+  "language": "en",
+  "question": "Is Thai Union worth buying at this price?",
+  "reason": "fixture: the user asked in English for one full report on value"
+}

@@ -5,7 +5,7 @@
 - Audience `beginner-investor`. Assume familiarity with P/E, EPS, D/E, dividends, balance-sheet basics; do not introduce each as a new lesson.
 - Do not assume WACC, beta relevering, lease-adjusted ROIC, ROIC-WACC comparability, FCFF/FCFE, perpetual securities, terminal value, reverse DCF, SOTP, multiple normalization, or return geometry.
 - Never address an adult investor as a child. Avoid glib metaphors that misstate accounting or risk.
-- Thai stock output is fluent Thai prose. Keep conventional English acronyms on first use, explaining purpose and correct Thai equivalent in context.
+- Write in the pack's `language` (from `route.json`: the user's ask, else the language they wrote in; never the stock's market). A Thai pack is fluent Thai prose: keep conventional English acronyms on first use, explaining purpose and correct Thai equivalent in context. An English pack may quote a Thai source in quotation marks. `validate_pack.py` L1 refuses prose in another language.
 - Do not use `->`, `→`, `↑`, `↓` as replacements for complete explanations of change or causality in paragraphs. A labeled process/financial diagram can contain directional symbols if its relationships are actually supported.
 
 ## Writing contract

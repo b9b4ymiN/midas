@@ -1,39 +1,39 @@
 # Fictional fixture for stock-grill R0-BIND
 
-## สรุปสำหรับผู้ลงทุน
+## Summary for investors
 
-ข้อความตัวอย่าง
+Sample text for this fictional fixture.
 
-## ธุรกิจ
+## Business
 
-ข้อความตัวอย่าง
+Sample text for this fictional fixture.
 
-## งบการเงิน
+## Financials
 
-ข้อความตัวอย่าง
+Sample text for this fictional fixture.
 
-## มูลค่า
+## Valuation
 
-ข้อความตัวอย่าง
+Sample text for this fictional fixture.
 
-## ผลประกอบการ
+## Earnings
 
-ข้อความตัวอย่าง
+Sample text for this fictional fixture.
 
-## จังหวะราคา
+## Price timing
 
-ข้อความตัวอย่าง
+Sample text for this fictional fixture.
 
-## ฉากทัศน์
+## Scenarios
 
-ข้อความตัวอย่าง
+Sample text for this fictional fixture.
 
-## ความเสี่ยง
+## Risks
 
-ข้อความตัวอย่าง
+Sample text for this fictional fixture.
 
-## แหล่งข้อมูล
+## Sources
 
-ข้อความตัวอย่าง
+Sample text for this fictional fixture.
 
-ราคาล่าสุด 13.40 บาท มูลค่าที่เหมาะสม 16.80 บาท ส่วนต่าง 25%
+The latest price is 13.40 baht, the fair value is 16.80 baht and the gap is 25%.
