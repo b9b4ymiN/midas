@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.1.0",
+  "status": "PROPOSED",
+  "approval_ref": null,
+  "approved_by": null,
+  "approved_at": null,
+  "horizon_months": [
+    6,
+    24
+  ],
+  "minimum_mos": 0.25,
+  "minimum_annualized_return": 0.15,
+  "policy": "STRICT",
+  "fair_value_reference": "conservative_base_range_lower_bound",
+  "return_basis": "base_scenario_annualized_total_return",
+  "mandatory_tests": [
+    "ai_resilience",
+    "moat_durability",
+    "financial_resilience",
+    "incremental_return",
+    "capital_allocation",
+    "no_critical_errors",
+    "earnings_quality"
+  ],
+  "notes": "Proposed defaults from design discussion; confirm before decision use. Do not change without explicit user approval."
+}

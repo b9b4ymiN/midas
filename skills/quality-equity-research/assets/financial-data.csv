@@ -1,0 +1,1 @@
+row_id,security_id,metric,segment,period_start,period_end,period_type,period_months,value,unit,currency,accounting_standard,basis,data_type,scenario,as_of,publication_date,retrieved_at,source_id,source_locator,formula,input_row_ids,supersedes_row_id,verification_status,notes
