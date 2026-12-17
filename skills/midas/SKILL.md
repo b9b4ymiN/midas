@@ -10,7 +10,43 @@ _From ticker to decision — build the thesis, then try to break it._
 
 The router over the **midas** investment skills — self-contained pipelines from construction to stress-test. You don't remember every skill, so ask here first.
 
-**Two research lines, two different questions.** *"What is it worth today?"* → the valuation line (`both-stock-analysis`, Damodaran-style). *"Can it keep compounding for years?"* → the compounding line (`future-compounder`, Mayer-style). They share the `har-to-api` data layer and nothing else; run one, or run both and compare, but do not merge their outputs into a single verdict.
+**Two research lines, two different questions.** Pick the line first, before any analysis runs — see **Which line** below. They share the `har-to-api` data layer and nothing else.
+
+## Which line (choose before anything runs)
+
+Each research line answers one question. The list lives in `references/lines.json`, and `scripts/check_routing.py` fails CI when a line's description starts claiming another line's question.
+
+| Line | The one question it answers | What you get | Not for |
+|---|---|---|---|
+| `both-stock-analysis` | What is it worth today, and what is the plan? | fair value, scenarios, an entry plan and one finished HTML report | whether the business can keep compounding for years |
+| `future-compounder` | Can the business keep compounding for many years? | three separate verdicts (compounding potential, evidence maturity, confidence) and no price | what it is worth today or when to buy |
+
+**When the request fits both or neither** ("analyze PTT", "should I invest in CPALL", "วิเคราะห์ PTT ให้หน่อย"), ask one question before running anything, in the user's language:
+
+> Do you want to know what it is worth now, or whether the business can keep compounding for years?
+
+**Both questions at once:** run the two lines as two separate runs, each with its own `route.json` and its own report. Show them side by side; never merge them into one verdict. A pack from one line is refused by the other line's gate.
+
+**Every run starts by writing `route.json`** in its run directory — the line, the document language, the user's question in their words, and why this line:
+
+```json
+{"schema": "midas-route-v1", "line": "both-stock-analysis", "language": "th",
+ "question": "PTT ราคานี้คุ้มไหม", "reason": "asks what it is worth now"}
+```
+
+`report-storytelling` started on its own (an existing report to rewrite) writes the same file with `"line": "report-storytelling"`.
+
+## Document language (one rule for every skill)
+
+- A run's documents are written in **one language: the one the user asked for; if they did not say, the language they wrote their request in.** It is recorded once as `route.json` `language` (`th` or `en`) and every later step reads it from there.
+- **Never set by the stock's market.** A Thai stock asked about in English gets an English report; a US stock asked about in Thai gets a Thai report. If the user asks for the other language, write the other language.
+- Inside Thai prose, standard terms may stay in English (DCF, WACC, ROIC, free cash flow) — explain each at first use. Numbers, tickers, company and product names, quotations and code are not prose and do not count either way.
+- The HTML says its language in `<html lang>` and it must equal `route.json`. Step 5.5 (`validate_pack.py`, L1/R1) and Step 7 R0 (`LANG_*`) refuse a document whose prose is not in the declared language; `compounder-bf-report` runs `midas_route.py check-html` before handoff.
+- What the check can and cannot tell (its thresholds are first estimates, set on a handful of documents, not on many real reports):
+  - Thai: at least 50% of the counted letters are Thai, and at least 35% in every section long enough to judge. A paragraph that is mostly English terms with a few Thai words is refused; write more of it in Thai, or quote the English.
+  - English: at least 85% Latin letters, and English's small words (the, and, of, is) must appear; French or Vietnamese marked `en` is refused. An English report that names a Thai company in Thai script should put the name in quotes.
+  - Quotations and code are set aside, but may be at most half as long as the report's own prose.
+  - Not judged: text inside images, Thai written in Latin letters (romanised Thai counts as English), and English Title Case headings with no small words (they read as names).
 
 The repo has four layers:
 - **Valuation pipeline** (`skills/pipeline/`) — `both-stock-analysis` orchestrates 12 construction sub-skills (`business-narrative` → `business-drivers` → `earnings-quality` → `company-valuation` → `peer-impact` → `earnings-recap`/`earnings-preview` → `growth-outlook` → `bf-tech-analysis` → `investment-synthesis` → `report-storytelling` → `bf-report`) over one shared `har-to-api` snapshot, then hands the finished report to `stock-grill`.
@@ -55,8 +91,8 @@ Reach directly only when the user wants a single slice (e.g. just the valuation,
 
 | Situation | Use |
 |---|---|
-| New stock, want full analysis + report | `both-stock-analysis` |
-| "What is it worth?" / "is it cheap here?" | `both-stock-analysis` (valuation line) |
+| New stock, but which question? ("analyze X", "should I invest in X") | ask the **Which line** question first |
+| "What is it worth?" / "is it cheap here?" / want the full report + plan | `both-stock-analysis` (valuation line) |
 | "Can it keep compounding?" / "is this a 100-bagger?" / holding 3-10 years | `future-compounder` (compounding line) |
 | "What does the last dollar they reinvest actually earn?" | `reinvestment-runway` |
 | "Is that growth real, or a TAM story?" / share vs category vs M&A | `market-growth-intelligence` |

@@ -16,7 +16,7 @@
 ## Language
 
 - **This repo is English-standard.** All skill source (SKILL.md, references) is written in English.
-- Runtime output may still be produced in Thai for Thai-market stocks (a behavior of the producing skill, not a source-language rule).
+- Runtime output is in the language the user asked for, else the language they wrote in (`route.json` `language`, `th` or `en`), never chosen by the stock's market. Defined once in `skills/midas/SKILL.md` *Document language*; checked by `midas_route.py` (vendored byte-identical in report-storytelling, future-compounder, compounder-bf-report and stock-grill; `scripts/check_routing.py` fails if the copies differ).
 
 ## Vocabulary
 

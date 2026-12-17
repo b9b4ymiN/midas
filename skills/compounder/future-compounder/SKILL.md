@@ -1,6 +1,6 @@
 ---
 name: future-compounder
-description: Use when the question is whether a company can keep compounding business value per share for many years, rather than what it is worth today — "is NVDA a compounder", "can CPALL still grow for another decade", "is this a 100-bagger candidate", "quality compounder or just a hot stock", "will they keep earning good returns on the cash they reinvest", "run the Future Compounder analysis on TSLA", or any request framed around long-term compounding, reinvestment runway, or Christopher Mayer's 100 Baggers. It orchestrates eight specialist skills and keeps potential, evidence maturity, and confidence as three separate verdicts. It is deliberately not a valuation — it produces no DCF, no fair value, no target price, and no entry timing.
+description: Use when the question is whether a company can keep compounding business value per share for many years — "is NVDA a compounder", "can CPALL still grow for another decade", "is this a 100-bagger candidate", "quality compounder or just a hot stock", "will they keep earning good returns on the cash they reinvest", "run the Future Compounder analysis on TSLA", or any request framed around long-term compounding, reinvestment runway, or Christopher Mayer's 100 Baggers. It orchestrates eight specialist skills and keeps potential, evidence maturity, and confidence as three separate verdicts. When the user names a stock but not the question ("analyze PTT", "should I invest in PTT"), ask first: "Do you want to know what it is worth now, or whether the business can keep compounding for years?" Not for: what the stock is worth today or when to buy it — this line produces no DCF, no fair value, no target price and no entry timing; that question belongs to both-stock-analysis, and the two verdicts are never merged.
 ---
 
 # Future Compounder
@@ -30,7 +30,12 @@ Read `references/pipeline-contract.md` before handoffs. Layer 0 precedes Layer 1
 ## Operating rules
 
 - **Write every pack to disk and validate it before the next layer runs.**
-  Create `run/<TICKER>-<YYYY-MM-DD>/` and serialize each pack there as
+  Create `run/<TICKER>-<YYYY-MM-DD>/` and write `route.json` there first —
+  `{"schema": "midas-route-v1", "line": "future-compounder", "language": "th|en",
+  "question": "<the user's words>", "reason": "<why this is a compounding question>"}`;
+  `language` is the user's ask, else the language they wrote in, never the
+  stock's market. `validate_pack.py` refuses every pack in a run without it,
+  or whose route names another line. Then serialize each pack there as
   `<pack_name>.json` the moment its layer completes, then:
 
   ```bash

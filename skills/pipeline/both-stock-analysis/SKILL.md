@@ -4,10 +4,11 @@ description: >
   End-to-end equity research workflow that analyzes a stock the way Aswath Damodaran
   would — bridging the business narrative to the numbers — and ends with a filing-grade
   HTML research document. Use this skill WHENEVER the user gives a stock ticker or company name
-  and wants the full picture: "analyze AAPL for me", "full stock analysis", "deep dive on
-  NVDA", "build an investment thesis", "should I invest in PTT", "research CPALL and write
-  me a report", or any request that combines valuation + earnings + an investment plan + a
-  written report.
+  and wants the full picture of what it is worth today: "full stock analysis", "deep dive on
+  NVDA's valuation", "build an investment thesis", "research CPALL and write me a report",
+  or any request that combines valuation + earnings + an investment plan + a written report.
+  When the user names a stock but not the question ("analyze PTT", "should I invest in PTT"),
+  ask first: "Do you want to know what it is worth now, or whether the business can keep compounding for years?"
   This skill orchestrates twelve construction sub-skills in sequence — business-narrative,
   business-drivers, earnings-quality, company-valuation, peer-impact, earnings-recap,
   earnings-preview, growth-outlook, bf-tech-analysis, investment-synthesis, report-storytelling, and bf-report —
@@ -17,6 +18,9 @@ description: >
   so the correct exchange suffix, currency, and country-risk parameters are used. Prefer
   this over running the individual finance skills separately whenever the user wants the
   complete analysis or a finished report as the deliverable.
+  Not for: whether the business can keep compounding for many years, which is
+  future-compounder's question (route there, do not blend the two verdicts); attacking a
+  thesis you already have, which is stock-grill.
 ---
 
 # Both Stock Analysis
@@ -130,7 +134,14 @@ Quick anchors:
 
 Resolve the company name → correct suffixed ticker before proceeding (e.g., "Airports of Thailand" → `AOT.BK`). Confirm the resolved ticker and currency back to the user in one line.
 
-**Output language:** Match the user's language. For Thai stocks, offer the report in Thai or English.
+**Write `route.json` now, before Step 2.** In the run's working directory (the parent of `report-storytelling/`):
+
+```json
+{"schema": "midas-route-v1", "line": "both-stock-analysis", "language": "th",
+ "question": "<the user's request, in their words>", "reason": "<why this is a what-is-it-worth question>"}
+```
+
+`language` is the language in `route.json` (`th` or `en`): the one the user asked for, else the one they wrote their request in — never set by the stock's market. See the midas router's *Document language*. A Thai stock asked about in English gets an English report. If the request was really "can it keep compounding for years", stop and route to `future-compounder` instead (the router's *Which line*). Step 5.5 refuses a pack without this file, and Step 7 R0 refuses a report whose prose or `<html lang>` disagrees with it.
 
 ---
 
