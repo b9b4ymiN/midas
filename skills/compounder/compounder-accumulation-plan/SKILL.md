@@ -1,6 +1,6 @@
 ---
 name: compounder-accumulation-plan
-description: Use when a company has already cleared the compounding work and the remaining question is what to do about it at today's price — "the business passed, now what", "how would I build a position in this", "is it already priced for perfection", "what growth is the market assuming", "where would I add and where would I stop", or "write the accumulation plan". It reads what the share price already assumes, compares that against the growth the business has shown it can deliver, and turns the difference into price bands and a conditional plan. It produces no fair value and no target price.
+description: Use when a company has already cleared the compounding work and the remaining question is what to do about it at today's price — "the business passed, now what", "how would I build a position in this", "is it already priced for perfection", "what growth is the market assuming", "where would I add and where would I stop", or "write the accumulation plan". It reads what the share price already assumes, compares that against the growth the business has shown it can deliver, and turns the difference into price bands and a conditional plan. Not for: a fair value or target price, which is both-stock-analysis's question; this skill makes no valuation of its own.
 ---
 
 # Compounder Accumulation Plan

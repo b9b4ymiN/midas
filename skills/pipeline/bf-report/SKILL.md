@@ -77,7 +77,7 @@ HTML
 
 (The quoted `'HTML'` delimiter disables shell expansion so `$`, backticks, etc. in the content are safe.)
 
-Match the report's **language to the user's**. For reports intended for Thai investors, write in **Thai** unless the user explicitly asks for English. Keep currency consistent and labelled throughout.
+Write the report in the language in `route.json` (`th` or `en`): the one the user asked for, else the one they wrote their request in — never set by the stock's market. See the midas router's *Document language*. Set `<html lang>` in the template to that same code — Step 7 R0 refuses a page whose `lang` is missing, differs from the Step 5.5 pack, or whose prose is in another language. Keep currency consistent and labelled throughout.
 
 ---
 

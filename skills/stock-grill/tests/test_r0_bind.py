@@ -145,6 +145,7 @@ class BindTests(R0Case):
         self.assertEqual(self.rc, 2)
         f = self.run_r0(CLEAN, manifest=False, script=lone)
         self.assertIn("WORDS_NOT_CHECKED", self.codes(f))
+        self.assertIn("LANG_NOT_CHECKED", self.codes(f, "high"))
 
 
 class WordNumberTests(R0Case):
@@ -302,7 +303,7 @@ REVIEW_CASES = [
     ("years and standards", R7, R7 + "<table><tr><th>2024</th><th>2025</th><th>2568</th></tr></table><p>COVID-19 and TFRS 16; ปี 2568; FY2026E.</p>", "pass"),
     ("millions", R7, R7 + "<p>Revenue of 135,440 million baht; free cash flow 2,847 million.</p>", "pass"),
     ("twenty-first", R7, R7 + "<p>A twenty-first century supply chain.</p>", "pass"),
-    ("thai words that hold number words", R7, R7 + "<p>พันธมิตรทางการค้า และงานเรียบร้อย ร้อยละ 25 ของรายได้</p>", "pass"),
+    ("thai words that hold number words", R7, R7 + "<p>The filing says “พันธมิตรทางการค้า และงานเรียบร้อย ร้อยละ 25 ของรายได้”.</p>", "pass"),
     ("price ranges", R7, R7 + "<p>Entry zone ฿13.00–13.60 and ฿13.00 - 13.60.</p>", "pass"),
     ("current price in prose", R7, R7 + "<p>The current price of ฿13.40 sits below fair value.</p>", "pass"),
     ("an older price", R7, R7 + "<p>The share price fell from ฿16.80 last year.</p>", "pass"),
@@ -482,3 +483,122 @@ class ValidatorTests(R0Case):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+THAI_PAGE = """<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>รายงานหุ้นตัวอย่าง</title></head><body>
+<section id="s1"><h2>1 ธุรกิจ</h2><p>บริษัทตัวอย่างทำธุรกิจอาหารทะเลแช่แข็งและส่งออกไปหลายประเทศ ผมใช้ DCF และ WACC
+ประเมินมูลค่า ส่วน free cash flow ยังเป็นบวกต่อเนื่อง แม้ margin จะลดลงบ้างในช่วงที่ต้นทุนวัตถุดิบสูงขึ้น</p></section>
+<section id="s2"><h2>2 ความเสี่ยง</h2><p>ความเสี่ยงหลักคือราคาวัตถุดิบและค่าเงินบาท ผู้บริหารบอกว่า “demand remains soft”
+ซึ่งผมมองว่ายังต้องติดตามต่อในไตรมาสหน้า ข้อมูล ณ วันที่ในรายงาน</p></section>
+</body></html>"""
+
+
+class LanguageTests(R0Case):
+    """R0-LANG: <html lang> is th or en and the page is written in it."""
+
+    def lang_codes(self, findings):
+        return {c for c in self.codes(findings, "high") if c.startswith("LANG_")}
+
+    def test_clean_english_report_passes(self):
+        for manifest in (True, False):
+            with self.subTest(manifest=manifest):
+                self.assertEqual(self.lang_codes(self.run_r0(CLEAN, manifest=manifest)), set())
+
+    def test_missing_or_empty_lang_is_high(self):
+        for head in ('<html>', '<html lang="">', '<html data-lang="en">'):
+            for manifest in (True, False):
+                with self.subTest(head=head, manifest=manifest):
+                    html = CLEAN.replace('<html lang="en">', head, 1)
+                    self.assertIn("LANG_MISSING", self.lang_codes(self.run_r0(html, manifest=manifest)))
+
+    def test_unsupported_lang_is_high(self):
+        html = CLEAN.replace('<html lang="en">', '<html lang="fr">', 1)
+        self.assertIn("LANG_UNSUPPORTED", self.lang_codes(self.run_r0(html, manifest=False)))
+
+    def test_regional_subtag_is_read(self):
+        for tag in ("en-GB", "EN", "en_US"):
+            with self.subTest(tag=tag):
+                html = CLEAN.replace('<html lang="en">', f'<html lang="{tag}">', 1)
+                self.assertEqual(self.lang_codes(self.run_r0(html, manifest=False)), set())
+
+    def test_english_page_marked_thai_is_high(self):
+        html = CLEAN.replace('<html lang="en">', '<html lang="th">', 1)
+        self.assertIn("LANG_PROSE", self.lang_codes(self.run_r0(html, manifest=False)))
+
+    def test_thai_section_in_english_page_is_high(self):
+        thai = ("<section id=\"s8\"><h2>8 มุมมองเพิ่มเติม</h2><p>ผมคิดว่าบริษัทยังเติบโตได้ดีในระยะยาว "
+                "เพราะความต้องการสินค้าในภูมิภาคยังเพิ่มขึ้นต่อเนื่อง และผู้บริหารมีวินัยในการลงทุน</p></section>")
+        html = CLEAN.replace("</body>", thai + "</body>", 1)
+        self.assertIn("LANG_PROSE", self.lang_codes(self.run_r0(html, manifest=False)))
+
+    def test_page_language_must_equal_pack_language(self):
+        m = self.manifest()
+        m["language"] = "th"
+        self.save(m)
+        self.assertIn("LANG_MANIFEST", self.lang_codes(self.run_r0(CLEAN)))
+
+    def test_thai_report_with_english_terms_passes(self):
+        self.assertEqual(self.lang_codes(self.run_r0(THAI_PAGE, manifest=False)), set())
+
+    def test_thai_report_marked_english_is_high(self):
+        html = THAI_PAGE.replace('<html lang="th">', '<html lang="en">', 1)
+        self.assertIn("LANG_PROSE", self.lang_codes(self.run_r0(html, manifest=False)))
+
+
+THAI_P = ("ผมคิดว่าบริษัทยังเติบโตได้ดีในระยะยาว เพราะความต้องการสินค้าในภูมิภาคยังเพิ่มขึ้นต่อเนื่อง "
+          "และผู้บริหารมีวินัยในการลงทุน ทำให้กระแสเงินสดยังแข็งแรงในช่วงหลายปีข้างหน้า")
+EN_P = ("we think the company can keep growing because demand in the region is still rising and "
+        "management has been careful with capital, so cash flow should stay strong for years")
+
+
+def _thai_page(extra):
+    return ('<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>รายงาน</title></head><body>'
+            f'<section id="s1"><h2>1 ธุรกิจ</h2><p>{THAI_P}</p><p>{THAI_P}</p>{extra}</section></body></html>')
+
+
+class LanguageReviewFixTests(R0Case):
+    """Holes an independent review found in R0-LANG, closed."""
+
+    def lang_codes(self, findings):
+        return {c for c in self.codes(findings, "high") if c.startswith("LANG_")}
+
+    def test_control_thai_page_passes(self):
+        self.assertEqual(self.lang_codes(self.run_r0(_thai_page(""), manifest=False)), set())
+
+    def test_english_sub_section_under_h3_is_judged(self):
+        html = _thai_page(f"<h3>มุมมอง</h3><p>{EN_P}</p>")
+        self.assertIn("LANG_PROSE", self.lang_codes(self.run_r0(html, manifest=False)))
+
+    def test_english_in_table_header_cells_counts(self):
+        html = _thai_page("<h3>ตาราง</h3><table><tr>" + "".join(f"<th>{w}</th>" for w in EN_P.split())
+                          + "</tr></table>")
+        self.assertIn("LANG_PROSE", self.lang_codes(self.run_r0(html, manifest=False)))
+
+    def test_english_shown_with_angle_brackets_counts(self):
+        html = _thai_page(f"<h3>มุมมอง</h3><p>&lt; {EN_P} &gt;</p>")
+        self.assertIn("LANG_PROSE", self.lang_codes(self.run_r0(html, manifest=False)))
+
+    # about 95 English letters: English if counted, inside the quote limit if set aside
+    QUOTE = "we see demand recovering in the second half as export customers rebuild their stocks again"
+
+    def test_blockquote_is_set_aside(self):
+        html = _thai_page(f"<h3>ผู้บริหารกล่าวว่า</h3><blockquote><p>{self.QUOTE}</p></blockquote>")
+        self.assertEqual(self.lang_codes(self.run_r0(html, manifest=False)), set())
+
+    def test_q_is_set_aside(self):
+        html = _thai_page(f"<h3>ผู้บริหารกล่าวว่า</h3><p><q>{self.QUOTE}</q></p>")
+        self.assertEqual(self.lang_codes(self.run_r0(html, manifest=False)), set())
+
+    def test_same_words_unquoted_are_judged(self):
+        html = _thai_page(f"<h3>ผู้บริหารกล่าวว่า</h3><p>{self.QUOTE}</p>")
+        self.assertIn("LANG_PROSE", self.lang_codes(self.run_r0(html, manifest=False)))
+
+    def test_a_page_line_starting_with_gt_is_not_a_quote(self):
+        html = _thai_page(f"<h3>มุมมอง</h3><p>&gt; {self.QUOTE}</p>")
+        self.assertIn("LANG_PROSE", self.lang_codes(self.run_r0(html, manifest=False)))
+
+    def test_baht_prices_do_not_make_an_english_section_thai(self):
+        en = CLEAN.replace("</body>", f'<section id="s8"><h2>8 Prices</h2><p>{EN_P}.</p><table>'
+                           + "".join(f"<tr><td>{i}</td><td>฿{i}.50</td></tr>" for i in range(24))
+                           + "</table></section></body>", 1)
+        self.assertEqual(self.lang_codes(self.run_r0(en, manifest=False)), set())

@@ -114,7 +114,7 @@ class PackCase(unittest.TestCase):
 
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp())
-        for name in ("report-ready.md", "evidence-review.md"):
+        for name in ("report-ready.md", "evidence-review.md", "route.json"):
             shutil.copy(ROOT / "examples" / name, self.dir / name)
         self.pack = copy.deepcopy(FIXTURE)
 
@@ -481,3 +481,165 @@ class ReadingRuleTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+EN_HEADINGS = {"summary": "Business and risk summary", "financials": "Net debt changed",
+               "valuation": "What drives the estimated value", "risks": "Limits and what could prove this wrong",
+               "appendix": "Assumptions and sources"}
+EN_MANUSCRIPT = """# Illustrative reader-ready manuscript
+
+This is a fictional example, not a full stock report. It shows how to explain the figures to a new investor.
+
+## Business and risk summary
+
+This example shows how to explain the data to a beginner investor, without suggesting a buy or a sell.
+
+## Net debt changed
+
+Compared with shareholders' equity, net debt in this made-up example rose from 0.86 times in December 2025
+to 1.10 times in June 2026. That is a reason to look at interest costs, but one ratio alone does not
+show a liquidity problem.
+
+## What drives the estimated value
+
+The estimated value depends on assumptions about growth, cash flow and the cost of capital, not on a price
+anyone can observe directly.
+
+## Limits and what could prove this wrong
+
+There is no real company data in this example, so it cannot confirm the finances of any listed security.
+
+## Assumptions and sources
+
+All figures here are fictional and were made up to show the format.
+"""
+
+
+class LanguageRouteTests(PackCase):
+    """Phase 1: L1 the prose is in the pack's language; R1 the pack belongs to a run's route."""
+
+    def route(self, **changes):
+        route = json.loads((ROOT / "examples" / "route.json").read_text(encoding="utf8"))
+        route.update(changes)
+        (self.dir / "route.json").write_text(json.dumps(route, ensure_ascii=False), encoding="utf8")
+
+    def english(self):
+        (self.dir / "report-ready.md").write_text(EN_MANUSCRIPT, encoding="utf8")
+        for section in self.pack["sections"]:
+            section["content_heading"] = EN_HEADINGS[section["id"]]
+        v = self.pack["visuals"][0]
+        v.update(question="Did the debt-to-equity ratio rise?", takeaway_title="Net debt to equity rose",
+                 source_note="Fictional fixture, not real stock data",
+                 text_fallback="The ratio rose from 0.86 to 1.10 times in this fictional example.")
+        self.pack["language"] = "en"
+        self.route(language="en")
+
+    def test_relative_manifest_path_finds_the_route(self):
+        import os
+        import subprocess
+        import sys
+        # run/<id>/route.json beside run/<id>/report-storytelling/, validated from inside the pack folder
+        pack_dir = self.dir / "report-storytelling"
+        pack_dir.mkdir()
+        for name in ("report-ready.md", "evidence-review.md"):
+            shutil.move(str(self.dir / name), pack_dir / name)
+        (pack_dir / "report-manifest.json").write_text(json.dumps(self.pack, ensure_ascii=False), encoding="utf8")
+        out = subprocess.run([sys.executable, "-I", str(SCRIPT), "report-manifest.json"], cwd=pack_dir,
+                             capture_output=True, text=True, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+        self.assertNotIn("R1 route: no route.json", out.stdout + out.stderr)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+
+    def test_english_text_fallback_beside_thai_title_is_refused(self):
+        v = self.pack["visuals"][0]
+        # about 90 English letters: judged on its own it is English; merged with the
+        # Thai question, title and note beside it, it would pass as Thai
+        v["text_fallback"] = "we think the ratio rose because the company borrowed money to build its new plant this year and last year"
+        self.assertTrue(self.has(self.run_with(), "L1"))
+
+    # --- what must be refused -------------------------------------------------
+    def test_thai_pack_declared_english_is_refused(self):
+        self.pack["language"] = "en"
+        self.route(language="en")
+        self.assertTrue(self.has(self.run_with(), "L1"))
+
+    def test_english_pack_declared_thai_is_refused(self):
+        self.english()
+        self.pack["language"] = "th"
+        self.route(language="th")
+        self.assertTrue(self.has(self.run_with(), "L1"))
+
+    def test_unknown_language_code_is_refused(self):
+        for code in ("klingon", "x", "TH", "thai", "en-US"):
+            with self.subTest(code=code):
+                self.pack["language"] = code
+                self.assertTrue(any(e.startswith("L1 language:") for e in module.validate(self.pack)), code)
+
+    def test_one_english_section_in_a_thai_report_is_refused(self):
+        errors = self.run_with("## Outlook\n\nWe think the company will keep growing its margins over the next "
+                               "three years because demand for its products is rising across the region.")
+        self.assertTrue(any(e.startswith("L1") and "Outlook" in e for e in errors), errors)
+
+    def test_english_visual_text_counts(self):
+        self.pack["visuals"][0]["text_fallback"] = ("The ratio rose in this fictional example and the chart "
+                                                    "shows how the balance sheet became more stretched over "
+                                                    "the period, which matters for the interest burden.")
+        self.assertTrue(self.has(self.run_with(), "L1"))
+
+    def test_quotes_cannot_be_most_of_the_report(self):
+        long_quote = " ".join(f'"the company said its margins would recover strongly in part {i}"' for i in range(30))
+        self.assertTrue(any(e.startswith("L1") and "quotations" in e for e in self.run_with(long_quote)))
+
+    def test_fenced_english_cannot_carry_the_report(self):
+        fence = "```\n" + "We believe the stock is cheap and margins will expand next year.\n" * 40 + "```"
+        self.assertTrue(any(e.startswith("L1") and "quotations or code" in e for e in self.run_with(fence)))
+
+    def test_route_json_is_required(self):
+        (self.dir / "route.json").unlink()
+        self.assertTrue(any(e.startswith("R1") and "no route.json" in e for e in self.run_with()))
+
+    def test_compounder_route_cannot_hand_its_pack_here(self):
+        self.route(line="future-compounder")
+        self.assertTrue(any(e.startswith("R1") and "future-compounder" in e for e in self.run_with()))
+
+    def test_route_language_must_equal_pack_language(self):
+        self.route(language="en")
+        self.assertTrue(any(e.startswith("R1") and "route.json says 'en'" in e for e in self.run_with()))
+
+    def test_route_fields_are_required(self):
+        for change in ({"schema": "v0"}, {"line": "quality-equity-research"}, {"question": ""},
+                       {"reason": None}, {"language": "fr"}):
+            with self.subTest(change=change):
+                self.route(**change)
+                self.assertTrue(self.has(self.run_with(), "R1"), change)
+
+    def test_route_that_is_not_json_is_refused(self):
+        (self.dir / "route.json").write_text("{not json", encoding="utf8")
+        self.assertTrue(any(e.startswith("R1") and "cannot read" in e for e in self.run_with()))
+
+    # --- what must pass -------------------------------------------------------
+    def test_route_in_the_run_directory_is_found(self):
+        run = self.dir / "run"
+        pack = run / "report-storytelling"
+        pack.mkdir(parents=True)
+        for name in ("report-ready.md", "evidence-review.md"):
+            shutil.copy(self.dir / name, pack / name)
+        shutil.move(str(self.dir / "route.json"), run / "route.json")
+        self.assertEqual(module.validate(self.pack, pack), [])
+
+    def test_english_report_passes(self):
+        self.english()
+        self.assertEqual(self.run_with(), [])
+
+    def test_english_report_may_quote_thai(self):
+        self.english()
+        self.assertEqual(self.run_with('The filing calls it “ภาระหนี้สุทธิ” (net interest-bearing debt).'), [])
+
+    def test_thai_report_keeps_english_terms_and_names(self):
+        text = ("## มุมมองของผม\n\nผมใช้ DCF และ WACC ประเมินมูลค่า Thai Union Group ส่วน free cash flow "
+                "ของบริษัทยังเป็นบวก แม้ margin จะลดลงบ้าง ตามที่ผู้บริหารบอกว่า “demand remains soft” "
+                "ดูรายละเอียดที่ https://www.set.or.th/th/market/product/stock/quote/TU/factsheet "
+                "และไฟล์ `valuation.xlsx`")
+        self.assertEqual(self.run_with(text), [])
+
+    def test_structure_only_mode_skips_files(self):
+        self.assertEqual(module.validate(self.pack), [])

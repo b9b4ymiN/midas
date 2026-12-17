@@ -1,6 +1,6 @@
-# Reader-ready illustrative manuscript
+# ต้นฉบับตัวอย่างสำหรับผู้อ่าน
 
-This is a **fictional fixture**, not a full stock report. Real uses must preserve every original section, table, source, assumption and risk case. Refer to the manifest for source IDs.
+นี่เป็น**ตัวอย่างสมมติ** ไม่ใช่รายงานหุ้นฉบับเต็ม การใช้งานจริงต้องเก็บทุกหัวข้อ ตาราง แหล่งข้อมูล สมมติฐาน และกรณีความเสี่ยงจากต้นฉบับไว้ครบ รหัสแหล่งข้อมูลดูได้จาก manifest
 
 ## สรุปธุรกิจและความเสี่ยง
 

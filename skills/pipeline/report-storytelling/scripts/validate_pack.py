@@ -15,6 +15,13 @@ P4 a BLOCKER can only be RESOLVED by its upstream owner, recorded as
 P5 every check reads its inputs from claim ids (input_claims); retyped numbers fail;
    tolerance is capped at 1% of expected; result_claim, if given, must equal expected.
 P6 an empty claim ledger is refused.
+L1 `language` is th or en, and the reader-facing prose (report-ready.md and the
+   visual text) is written in it; quotations, code, links and capitalised names
+   are not counted (midas_route.py has the rule and thresholds).
+R1 a pack on disk belongs to a run: route.json in the pack directory or its
+   parent names the line (both-stock-analysis, or report-storytelling started on
+   its own) and the same language. A future-compounder run cannot hand its pack
+   here.
 
 Does NOT establish factual truth, correctness of upstream financial models,
 completeness of the claims extracted from source, or quality of editorial prose.
@@ -32,6 +39,21 @@ import sys
 import unicodedata
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
+
+
+def _load_route_module():
+    """midas_route.py beside this file. Loaded by path, not by import, because
+    stock-grill loads this validator by path from another skill's folder."""
+    import importlib.util
+    path = Path(__file__).resolve().parent / "midas_route.py"
+    spec = importlib.util.spec_from_file_location("midas_route_rs", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)  # type: ignore[union-attr]
+    return mod
+
+
+midas_route = _load_route_module()
+ROUTE_LINES = ("both-stock-analysis", "report-storytelling")
 
 REQUIRED_TOP = (
     "schema_version", "report_id", "ticker", "as_of", "language", "audience",
@@ -227,6 +249,10 @@ def validate(data: dict, base: Path | None = None) -> list[str]:
     for key in ("report_id", "ticker", "as_of", "language", "audience", "upstream_snapshot"):
         if not isinstance(data.get(key), str) or not data.get(key, "").strip():
             errors.append(f"{key}: nonempty string required")
+    language = data.get("language")
+    if isinstance(language, str) and language.strip() and language not in midas_route.LANGUAGES:
+        errors.append(f"L1 language: '{language}' is not one of {list(midas_route.LANGUAGES)} "
+                      f"(the language the user asked for, else the one they wrote in)")
     if not isinstance(data.get("disclaimer"), str) or "not financial advice" not in data.get("disclaimer", "").lower():
         errors.append("disclaimer: must contain 'Not financial advice'")
     manuscript = None
@@ -367,7 +393,43 @@ def validate(data: dict, base: Path | None = None) -> list[str]:
                 check_text(point["label"], f"visuals.{vid}.data[{idx}].label", claims, errors)
     if manuscript is not None:
         check_manuscript(manuscript, claims, errors)
+    if base is not None:
+        check_language(manuscript, visuals, language, errors)
+        check_route(base, language, errors)
     return errors
+
+
+def check_language(manuscript: str | None, visuals: dict[str, dict], language: object,
+                   errors: list[str]) -> None:
+    """L1: what the reader reads is in the pack's language."""
+    if language not in midas_route.LANGUAGES or manuscript is None:
+        return
+    parts = midas_route.markdown_sections(manuscript)
+    # Each visual field is its own part, so an English text_fallback cannot lean
+    # on a Thai question and title beside it.
+    for vid, visual in visuals.items():
+        for name in ("question", "takeaway_title", "source_note", "text_fallback"):
+            if isinstance(visual.get(name), str):
+                parts.append((f"visual {vid} {name}", visual[name]))
+    for err in midas_route.language_errors(parts, language, "report-ready.md"):
+        errors.append(f"L1 {err}")
+
+
+def check_route(base: Path, language: object, errors: list[str]) -> None:
+    """R1: the pack belongs to a run that chose this line and this language."""
+    base = Path(base).resolve()  # a relative manifest path has no parent to look in otherwise
+    found = midas_route.find_route(base, base.parent)
+    if found is None:
+        errors.append(f"R1 route: no route.json in {base.name}/ or its parent; the run writes it at the "
+                      f"start (line, language, the user's question)")
+        return
+    route, errs = midas_route.load_route(found)
+    if route is not None:
+        errs = midas_route.route_errors(route, ROUTE_LINES)
+    errors.extend(f"R1 {e}" for e in errs)
+    if isinstance(route, dict) and route.get("language") in midas_route.LANGUAGES \
+            and language in midas_route.LANGUAGES and route["language"] != language:
+        errors.append(f"R1 route: route.json says '{route['language']}' but the pack says '{language}'")
 
 
 # --- proof checks (schema 1.1) ------------------------------------------------

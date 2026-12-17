@@ -1,0 +1,23 @@
+{
+  "schema": "midas-lines-v1",
+  "about": "The research lines the midas router chooses between. Each line answers one question and owns the phrases that ask it. scripts/check_routing.py fails CI if a line's description uses another line's phrases outside its 'Not for:' sentence, if the router table drops a line, or if this list and midas_route.py disagree.",
+  "tie_break": "Do you want to know what it is worth now, or whether the business can keep compounding for years?",
+  "lines": [
+    {
+      "line": "both-stock-analysis",
+      "skill": "skills/pipeline/both-stock-analysis/SKILL.md",
+      "question": "What is it worth today, and what is the plan?",
+      "gives": "fair value, scenarios, an entry plan and one finished HTML report",
+      "owns": ["what is it worth", "fair value", "is it cheap", "target price", "full stock analysis",
+               "investment plan", "entry plan", "dcf"]
+    },
+    {
+      "line": "future-compounder",
+      "skill": "skills/compounder/future-compounder/SKILL.md",
+      "question": "Can the business keep compounding for many years?",
+      "gives": "three separate verdicts (compounding potential, evidence maturity, confidence) and no price",
+      "owns": ["compounder", "compounding", "100-bagger", "100 baggers", "reinvestment runway",
+               "another decade", "mayer"]
+    }
+  ]
+}

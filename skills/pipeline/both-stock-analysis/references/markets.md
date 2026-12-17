@@ -87,4 +87,4 @@ Override `company-valuation`'s US defaults with the row matching the home market
 - The SET is **bank- and energy-heavy** (PTT, banks like KBANK/SCB/BBL) plus large retail/consumer names (CPALL, CPF) — peer sets for relative valuation should be regional (SET / ASEAN) where US peers aren't comparable.
 - For Thai **banks**, prefer P/B and P/TBV over DCF (let `company-valuation` route to the financials path).
 - Use the Thai 10Y government bond as the risk-free rate and add the Thailand CRP to the ERP.
-- Offer the final deck in **Thai or English** per the user's preference.
+- The report's language is `route.json` `language` (the user's ask, else the language they wrote in), not the market: a Thai stock can get an English report.

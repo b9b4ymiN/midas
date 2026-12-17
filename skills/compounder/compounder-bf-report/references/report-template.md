@@ -76,7 +76,8 @@ Two consequences:
 | A–E | **Appendix** — the working | ภาคผนวก | 18 (table), 24, 25 |
 
 The questions are the fixed part; the wording is not. Ask them in the report's
-own language, in words that market's reader would use. The Thai column is the
+language — `route.json` `language`, the user's ask or else the language they
+wrote in, never the stock's market — in words that reader would use. The Thai column is the
 form used for Thai-language reports and the one the movement specs below are
 written against.
 

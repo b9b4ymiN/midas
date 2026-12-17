@@ -32,6 +32,11 @@ Usage
   read_report.py report.html --json                # checks as JSON
   read_report.py report.html --manifest run/report-storytelling/report-manifest.json --strict
 
+R0-LANG: the report says its language in <html lang="th|en">, and the prose a
+reader sees is in that language (quotes, code, links and names aside); with
+--manifest, it is the Step 5.5 pack's language. The rule and its thresholds
+live in midas_route.py beside this script.
+
 R0-BIND (--manifest): every number a reader sees in the HTML must equal a claim
 in the Step 5.5 content pack, read with the same rules as report-storytelling's
 validate_pack.py (P1/P2). bf-report is a renderer; a figure it adds that the
@@ -393,6 +398,12 @@ class VisibleText(HTMLParser):
         self._vis: List[str] = []
         self._kind, self._ref = "other", ""
         self._heading: Optional[List[str]] = None
+        # quoted text, set aside by the language check (R0-LANG) as Step 5.5
+        # sets aside a Markdown block quote: blocks inside <blockquote>, and
+        # the words of each <q> (a browser draws them in quote marks)
+        self.quote_blocks: Set[int] = set()
+        self.inline_quotes: List[str] = []
+        self._q: List[List[str]] = []
 
     # state
     def _in_code(self) -> bool:
@@ -409,6 +420,8 @@ class VisibleText(HTMLParser):
         v = " ".join("".join(self._vis).split())
         self._all, self._vis = [], []
         if a:
+            if any(t == "blockquote" for t, _, _, _ in self._stack):
+                self.quote_blocks.add(len(self.blocks))
             self.blocks.append(Block(self.section, a, self._kind, self._ref))
         if v:
             self.shown.append(Block(self.section, v, self._kind, self._ref))
@@ -515,6 +528,8 @@ class VisibleText(HTMLParser):
                 self._add(attrs["value"], "marker" if tag == "li" else "attr", hidden_here)
             if tag == "ol" and attrs.get("start"):
                 self._add(attrs["start"], "marker", hidden_here)
+        if tag == "q" and not in_code:
+            self._q.append([])
         if tag not in VOID_TAGS:
             self._stack.append((tag, is_code, hides, tag == "nav"))
 
@@ -530,6 +545,10 @@ class VisibleText(HTMLParser):
         if tag in BLOCK_TAGS and not in_code:
             self._flush()
             self._kind, self._ref = "other", ""
+        if tag == "q" and self._q and not in_code:
+            words = " ".join("".join(self._q.pop()).split())
+            if words:
+                self.inline_quotes.append(words)
         if tag in HEADING_TAGS and self._heading is not None and not in_code:
             self.headings.append((len(self.blocks), " ".join("".join(self._heading).split())))
             self._heading = None
@@ -543,6 +562,8 @@ class VisibleText(HTMLParser):
             self.code.append(data)
             return
         self._all.append(data)
+        for buf in self._q:
+            buf.append(data)
         if not self._concealed():
             self._vis.append(data)
         if self._heading is not None:
@@ -710,6 +731,68 @@ BUNDLED_VALIDATORS = (_HERE.parent.parent / "pipeline" / "report-storytelling" /
                       _HERE.parent.parent / "report-storytelling" / "scripts" / "validate_pack.py")
 BUNDLED_TEMPLATES = (_HERE.parent.parent / "pipeline" / "bf-report" / "references" / "report_template.html",
                      _HERE.parent.parent / "bf-report" / "references" / "report_template.html")
+
+
+def _load_route():
+    """midas_route.py, vendored beside this script (an installed skill gets
+    only its own folder; scripts/run-tests.sh keeps the copies identical)."""
+    spec = importlib.util.spec_from_file_location("midas_route_sg", _HERE / "midas_route.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)  # type: ignore[union-attr]
+    return mod
+
+
+LANG_KINDS = ("heading", "toc", "cell", "colhead", "stat", "mark", "other", "attr", "embedded")
+
+
+def language_findings(html: str, page: "VisibleText", manifest: Optional[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """R0-LANG: one declared language, and the page written in it."""
+    if not (_HERE / "midas_route.py").is_file():
+        return [_finding("high", "LANG_NOT_CHECKED",
+                         "midas_route.py is not beside read_report.py, so the report's language was not "
+                         "checked; reinstall stock-grill whole")]
+    mr = _load_route()
+    out: List[Dict[str, Any]] = []
+    lang = mr.html_lang(html)
+    if lang is None or lang == "":
+        out.append(_finding("high", "LANG_MISSING",
+                            "the page does not say its language: <html lang> is missing or empty. bf-report "
+                            "sets it from route.json (th or en)"))
+    elif lang not in mr.LANGUAGES:
+        out.append(_finding("high", "LANG_UNSUPPORTED",
+                            f"<html lang=\"{lang}\"> is not one of {list(mr.LANGUAGES)}", {"lang": lang}))
+    else:
+        # Judged by heading, as Step 5.5 judges report-ready.md, so an English
+        # sub-section cannot hide inside a long Thai section.
+        sections: Dict[str, List[str]] = {}
+        heading = ""
+        for i, b in enumerate(page.blocks):
+            if b.kind == "heading":
+                heading = b.text[:40]
+            if b.kind not in LANG_KINDS:
+                continue
+            # a '>' the page itself starts a line with is text, not a quote mark
+            text = re.sub(r"^\s*>+", " ", b.text)
+            if i in page.quote_blocks:
+                text = "> " + text
+            else:
+                for q in page.inline_quotes:
+                    if q in text:
+                        text = text.replace(q, "\n> " + q + "\n", 1)
+            sections.setdefault(f"{b.section} {heading}".strip(), []).append(text)
+        errs = mr.language_errors([(k, "\n".join(v)) for k, v in sections.items()], lang, "page",
+                                  markup=False)
+        if errs:
+            out.append(_finding("high", "LANG_PROSE",
+                                f"the page says lang=\"{lang}\" but its prose is not written in it; a report "
+                                f"is written in the one language the user asked for", errs[:8]))
+    if manifest is not None:
+        want = manifest.get("language")
+        if want in mr.LANGUAGES and lang in mr.LANGUAGES and lang != want:
+            out.append(_finding("high", "LANG_MANIFEST",
+                                f"the page is lang=\"{lang}\" but the Step 5.5 pack is '{want}'",
+                                {"page": lang, "manifest": want}))
+    return out
 
 
 def find_validator(explicit: Optional[str]) -> Optional[Path]:
@@ -952,6 +1035,7 @@ def check(html: str, ex: Dict[str, Any], tol_pct: float, vp=None,
         F.append(_finding("high", "BIND_NOT_RUN",
                           "no Step 5.5 manifest was given, so no figure in the report was checked "
                           "against the evidence pack (pass --manifest <report-manifest.json>)"))
+    F.extend(language_findings(html, page, manifest))
     channels = hidden_channels(html, vp)
     if channels:
         F.append(_finding("high", "TEXT_OUTSIDE_HTML",
