@@ -156,7 +156,7 @@
     body{background:#fff;}
     .shell{display:block;max-width:none;padding:0;}
     .toc{display:none;} .doc{max-width:none;}
-    section{break-inside:avoid;} h2{break-after:avoid;}
+    section{break-inside:avoid;} #summary{break-inside:auto;} h2{break-after:avoid;}
     a{color:var(--slate);text-decoration:none;}
     .stat,table,.callout{box-shadow:none;}
   }
@@ -237,6 +237,24 @@
         <p>[What you pay · what you get · what has to be true · the asymmetry.]</p>
         <p class="small muted">Valuation build in <a href="#s3">§3</a>; technical timing in <a href="#s5">§5</a>; scenarios &amp; plan in <a href="#s6">§6</a>; risks in <a href="#s7">§7</a>.</p>
       </div>
+      <!-- FILL: the three lists from investment-synthesis Step 6, as sorted there. In a Thai
+           report the headings are ข้อดีที่ยืนได้แม้ในฉากแย่ / ตัวเลขดีวันนี้ แต่ยังไม่พิสูจน์ / ข้อเสีย.
+           The label prints as a plain word: fact, calculated, estimate, management says, not confirmed.
+           No strength survived: replace the first list with one sentence that says so. -->
+      <p style="margin-top:22px;">[The bad case: the latest reported figure and its period, what was added, where it lands.]</p>
+      <h3>Strengths that hold in the bad case</h3>
+      <ol>
+        <li><b>[Name]:</b> [What it means, then the figure; the risk that came closest and what is left.] <span class="small muted">[fact]</span></li>
+      </ol>
+      <h3>Good today, not proven</h3>
+      <ol>
+        <li><b>[Name]:</b> [The figure today, and the measure, level and report that would prove it.] <span class="small muted">[calculated]</span></li>
+      </ol>
+      <h3>Weaknesses</h3>
+      <ol>
+        <li><b>[Name]:</b> [What is already worse or certain to come, how far, and when.] <span class="small muted">[estimate]</span></li>
+      </ol>
+      <p>[What the lists do to the thesis: does it stand if only the first list is counted?]</p>
     </section>
 
     <!-- ============ 1 · BUSINESS & NARRATIVE (business-narrative) ============ -->

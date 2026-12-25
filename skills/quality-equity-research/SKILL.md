@@ -13,7 +13,7 @@ description: >
   question; or whether the business can keep compounding for many years, which is
   future-compounder's question.
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
   workflow: "five-stage-gated-research"
 ---
 # Quality Equity Research — Orchestrator
@@ -95,7 +95,7 @@ Use primary filings/regulators/company documents; secondary evidence only with p
 
 Every stage outputs Business_Story.md (primary reader-facing deliverable), Narratives.md (numbered N01...), Numbers.md (numbered D01...), data.csv when relevant, Sources.md, Verification.md, Handoff.json and gate report; add stage-specific artifacts only as useful. Maintain one canonical financial dataset per instrument, separate raw/derived/scenario data, version and invalidate downstream outputs on repair. If filesystem unavailable, provide copyable sections and compact handoff; never claim files saved. Do not share private Brain MCP content with unauthorized agents or store secrets in research logs.
 
-Final response for each stage: a clear orientation, then the full Business Story in the route's document language or direct access to it, supported by narratives and numerical evidence, contrary case, open questions and gate review. Never substitute a short summary, progress log or list of jargon for the Business Story. A short Investor_Brief.md is optional for navigation only, not an acceptance artifact. Include proposed next stage, not automatically execute. If user wants one stage only, label any incomplete upstream dependencies and don't misrepresent a partial study as full investment decision.
+Final response for each stage: a clear orientation, then the full Business Story in the route's document language or direct access to it, supported by narratives and numerical evidence, contrary case, open questions and gate review. Never substitute a short summary, progress log or list of jargon for the Business Story. A short Investor_Brief.md is optional for navigation only, not an acceptance artifact. Include proposed next stage, not automatically execute. The P05 final report also lists strengths that hold in the bad case, numbers that are good today but not proven, and weaknesses, by [this rule](references/strengths-weaknesses.md). If user wants one stage only, label any incomplete upstream dependencies and don't misrepresent a partial study as full investment decision.
 
 ## 8. Invocation examples
 - `use quality-equity-research on NYSE:FERG, start P01` / `study SET:NNCL stage by stage, 6–24 months` / `resume TSE:4432 from the last gate` / `refresh P03–P05 after the latest results`.

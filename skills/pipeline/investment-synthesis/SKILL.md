@@ -93,6 +93,16 @@ The 3–5 assumptions that move the answer most, plainly stated and ranked by im
 
 ---
 
+## Step 6: Strengths, unproven numbers, weaknesses
+
+Read `references/strengths-weaknesses.md` and sort what the research found into three numbered lists: **strengths that hold in the bad case**, **good today, not proven**, and **weaknesses**. The bad case is built from the business risks behind Step 5 and the thesis-breakers, such as a tax or a rival's prices. Leave out valuation inputs such as WACC and terminal growth.
+
+It is not the Bear scenario of Step 3. The Bear scenario is a price path with a probability; this is a test of the business, and no price or fair value appears in the lists.
+
+Then read the thesis paragraph again. If what has to be true rests on an unproven number, say so in the thesis and set the scenario probabilities, the required margin of safety and the sizing again with that in mind.
+
+---
+
 ## Output format
 
 ```
@@ -118,6 +128,16 @@ The 3–5 assumptions that move the answer most, plainly stated and ranked by im
 ## Key risks
 [3-5, ranked by impact on fair value]
 
+## Strengths, unproven numbers, weaknesses
+[the bad case in one or two sentences: starting figure and period, what was added, the result]
+### Strengths that hold in the bad case
+1. **Name:** meaning, then figure; closest risk and what is left. Label
+### Good today, not proven
+1. **Name:** figure today; what would prove it. Label
+### Weaknesses
+1. **Name:** what is worse or certain to come, how far, when. Label
+[what this does to the thesis, one to three sentences]
+
 ## Disclaimer
 Research and educational output only. Not financial advice.
 ```
@@ -133,6 +153,7 @@ Research and educational output only. Not financial advice.
 ---
 
 ## Reference Files
+- `references/strengths-weaknesses.md` — How to build the bad case, sort every point into one of three lists, label it, and say what it does to the verdict. Read at Step 6.
 - `references/scenario_math.md` — Turning fair value into a 12/24/36-month timeline, the value-to-price convergence model, expected-value math, probability discipline, and the margin-of-safety / position-sizing guide.
 - `references/thesis_patterns.md` — Setup archetypes (quality compounder, deep-value/turnaround, cyclical mid-cycle, GARP) and how the plan, sizing, and what-to-watch differ for each.
 - `references/hook_patterns.md` — Investment-hook patterns and the Suzuki case example; use as prompts for judgement, not as mechanical rules.

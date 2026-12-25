@@ -64,6 +64,7 @@ Two consequences:
 | # | The question | Thai form | Carries v2 sections |
 |---|---|---|---|
 | — | **Opening** — no heading | "สรุปให้ก่อน" | 1 |
+| — | **Verdict panel, then the three lists**: what holds, what is unproven, what is weak? | อะไรดีจริง อะไรยังไม่พิสูจน์ อะไรแย่? | `strengths_weaknesses` |
 | 1 | **What does this company actually sell, and to whom?** | เขาทำเงินจากอะไร? | 2 |
 | 2 | **Where does the growth come from — a growing market, or share taken from someone else?** | การเติบโตมาจากไหน — ตลาดโต หรือแย่งของคนอื่นมา? | 3, 4, 5, 6, 7, 8 |
 | 3 | **What does a new dollar put into this business earn?** | เงินที่ใส่เพิ่มไป ได้กำไรกลับมาเท่าไร? | 9, 10, 11, 12 |
@@ -345,6 +346,40 @@ compounding is limited by opportunity rather than by quality.
 
 ---
 
+## The three lists
+
+From `strengths_weaknesses` in the thesis pack, directly after the verdict panel and
+before movement 1. The heading is the reader's question: "อะไรดีจริง อะไรยังไม่พิสูจน์
+อะไรแย่?" or, in English, "What holds, what is unproven, and what is weak?"
+
+In this order:
+
+1. **The bad case, in one or two sentences.** The reported figure it starts from and
+   its period, what was added, and where it lands, then any risk that was not counted.
+   Without it the reader cannot tell what the strengths survived.
+2. **ข้อดีที่ยืนได้แม้ในฉากแย่** (Strengths that hold in the bad case). Each line says
+   which risk came closest to breaking it and what is left of it. Where none survived,
+   the list is one sentence saying so.
+3. **ตัวเลขดีวันนี้ แต่ยังไม่พิสูจน์** (Good today, not proven). Each line says what
+   would prove it.
+4. **ข้อเสีย** (Weaknesses).
+5. **What this does to the verdict**, in one to three sentences, from `verdict_effect`.
+
+Each list is numbered, one point per line: a bold name, a colon, what it means, then
+the figure. The line ends with the class written out beside its marker (F ข้อเท็จจริง,
+D คำนวณ, E, X and I ประมาณการ, M ผู้บริหารพูด, U ยังไม่ยืนยัน), because here how sure we are is half of what the reader came for.
+That is the marker of Rule 4 with its word next to it, not the bracketed form.
+
+The lists repeat figures on purpose, so they do not count toward Rule 6. They add no
+figure the movements or appendices do not carry, and they never replace the article:
+bullets stay out of the article summary, and prose stays out of the lists.
+
+The share price appears in none of them. A run finished before the thesis pack carried
+this field leaves the block out and says in Appendix E that the strengths were not
+tested against a bad case.
+
+---
+
 ## The review schedule
 
 From `review_schedule` in the thesis pack. The reader must leave knowing three
@@ -580,7 +615,9 @@ Answer these. A "no" is a rewrite, not a note.
     buy or sell anywhere in the document?
 14. Does every chart caption say whether the image was captured or drawn, and does
     every asset in the file start with `data:` rather than `http`?
-15. On a 360px-wide screen: does the first viewport avoid sideways scrolling, does
+15. Does every strength in the first list say what is left of it in the bad case, and
+    does that bad case start from the latest reported period?
+16. On a 360px-wide screen: does the first viewport avoid sideways scrolling, does
     the table of contents start collapsed, does it open on the first tap, and does
     it close again?
 

@@ -49,6 +49,20 @@ Each research line answers one question. The list lives in `references/lines.jso
   - Quotations and code are set aside, but may be at most half as long as the report's own prose.
   - Not judged: text inside images, Thai written in Latin letters (romanised Thai counts as English), and English Title Case headings with no small words (they read as names).
 
+## Strengths and weaknesses (one rule for every finished report)
+
+Every finished report shows three numbered lists: **strengths that hold in the bad case**, **good today, not proven**, and **weaknesses**, then what they do to the verdict. A strength is what is still true when the risks the report itself found land together, starting from the latest reported period. A good number those risks could take away is unproven, not a strength.
+
+The rule is one file, `references/strengths-weaknesses.md`, copied byte for byte into the skill that settles the verdict on each line (`scripts/check_routing.py` RT9 fails CI if the copies differ):
+
+| Line | Sorted in | Shown in |
+|---|---|---|
+| `both-stock-analysis` | `investment-synthesis` Step 6 | `bf-report`, Executive Summary, after the thesis |
+| `future-compounder` | `compounder-grill`, as `strengths_weaknesses` in the thesis pack | `compounder-bf-report`, after the verdict panel |
+| `quality-equity-research` | P05 | `Final_Investment_Report.md`, after the executive summary |
+
+A script checks the bad case only on the compounding line (`future-compounder` `validate_pack.py`), and only warns when the lists are missing. On the other two lines a reviewer checks them.
+
 The repo has five layers:
 - **Valuation pipeline** (`skills/pipeline/`) — `both-stock-analysis` orchestrates 12 construction sub-skills (`business-narrative` → `business-drivers` → `earnings-quality` → `company-valuation` → `peer-impact` → `earnings-recap`/`earnings-preview` → `growth-outlook` → `bf-tech-analysis` → `investment-synthesis` → `report-storytelling` → `bf-report`) over one shared `har-to-api` snapshot, then hands the finished report to `stock-grill`.
 - **Compounding pipeline** (`skills/compounder/`) — `future-compounder` orchestrates 6 sub-skills (`business-identity-scope` → `market-growth-intelligence` → `business-economic-engine` → `reinvestment-runway` → `compounder-grill` → `compounder-bf-report`) to judge whether the next dollar of reinvested capital still earns well, and for how long.

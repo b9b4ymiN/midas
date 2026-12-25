@@ -1,3 +1,8 @@
+# V1.5.0 — Strengths that hold in the bad case
+
+- The P05 final report carries three numbered lists after its executive summary: strengths that hold in the bad case, numbers that are good today but not proven, and weaknesses, then what they do to the verdict (`references/strengths-weaknesses.md`, the same file in every midas line).
+- A verdict that rests on an unproven number is said to, and WATCHLIST_WAIT_FOR_EVIDENCE is proposed at G5. The gate validator does not check the lists; the P05 reviewer does.
+
 # V1.4.0 — midas line 3
 
 - Lives in the midas repo as the router's third research line, with an English description that owns the stage-by-stage, approve-each-gate, own-return-target question and names the other two lines under "Not for".

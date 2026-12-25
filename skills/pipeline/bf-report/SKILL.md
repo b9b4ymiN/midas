@@ -30,7 +30,7 @@ BF-Report **renders** completed analysis; it does not generate the underlying nu
 - **Valuation** (`company-valuation`) — the ~20-metric financial-health snapshot with 5-yr trends, blended fair value, per-method prices, WACC components, the 5×5 sensitivity grid, and Bull/Base/Bear.
 - **Earnings** (`earnings-recap` + `earnings-preview`) — recent-quarter result + reaction, upcoming setup, track record, the priced-for-perfection-vs-pessimism read.
 - **Technical timing** (`bf-tech-analysis`) — the TradingView chart image from `tradingview_chart_image`, weekly→daily condition, entry zone, stop/invalidation, target(s), R-multiple, and timing verdict.
-- **Synthesis** (`investment-synthesis`) — the thesis paragraph, the scenario timeline + expected value, the conditional plan, and the ranked key risks.
+- **Synthesis** (`investment-synthesis`) — the thesis paragraph, the scenario timeline + expected value, the conditional plan, the ranked key risks, and the three lists (strengths that hold in the bad case, good today but not proven, weaknesses).
 - **Key Investment Insight** (`investment-synthesis`) — the one primary hook in plain language, or an explicit "No clear investment hook identified."
 
 In the full `both-stock-analysis` pipeline these are already produced upstream. Also require Step 5.5's **validated `report-storytelling` content pack** (`report-ready.md`, `report-manifest.json`, `evidence-review.md`): the full reader-facing manuscript and sourced exhibit specifications. Keep original analytical outputs available as numerical ground truth. Standalone runs may operate without a pack but must disclose that the editorial gate was not performed.

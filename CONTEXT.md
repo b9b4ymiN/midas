@@ -42,6 +42,18 @@ _Avoid_: stock type, category, style
 The market has already discounted the best case, leaving little room to beat — even good results may not lift the price, or may push it down.
 _Avoid_: overvalued, expensive
 
+**Bad case**:
+One test of the business that starts from the latest reported period, counts only the effects that period does not already hold, and combines the material business risks the report itself found. A result that lands on or near the reported level is today, not a bad case.
+_Avoid_: bear case (a price path with a probability), stress scenario, worst case
+
+**Strength that holds**:
+A point that passes the Bad case: a level that is still there, a cushion that still has something left, or a position that protected profit the last time it was under pressure. The only kind of point a report may list as a strength.
+_Avoid_: positive, advantage, bull point
+
+**Unproven number**:
+A figure that is good today but that the Bad case would take away, or that a risk nobody could size bears on directly (a cushion such as net cash has its own test). Listed with what would prove it, never as a strength.
+_Avoid_: potential strength, soft positive
+
 ## Narrative (Damodaran)
 
 **Four story pillars**:

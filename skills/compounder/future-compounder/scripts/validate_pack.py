@@ -26,6 +26,7 @@ from __future__ import annotations
 import argparse
 import datetime as _dt
 import json
+import math
 import os
 import sys
 from typing import Any, Dict, List, Tuple
@@ -187,6 +188,18 @@ MAX_REVIEW_DAYS = 366
 MAX_EXPIRY_DAYS = 731
 MAX_WATCH_DAYS = 90
 
+# The bad case behind the strengths list is measured against the latest reported
+# figure. 190 days covers a half-year reporter's gap; beyond it, ask, do not refuse.
+WARN_LATEST_AGE_DAYS = 190
+BAD_CASE_TOLERANCE = 0.02  # room for rounding in the sum
+BAD_CASE_MIN_GAP = 0.05    # closer to today's figure than this, it is today's figure
+EVIDENCE_CLASSES = {
+    "FACT", "DERIVED", "MANAGEMENT_CLAIM", "MARKET_EXPECTATION", "ESTIMATE",
+    "ASSUMPTION", "INFERENCE", "UNVERIFIED",
+}
+STRENGTH_CLASSES = {"FACT", "DERIVED", "ESTIMATE"}
+IN_BASE = {"none", "part", "full"}
+
 
 def _dig(pack: Dict[str, Any], dotted: str) -> Any:
     """Resolve a possibly-dotted field path. Returns None when any hop misses."""
@@ -317,6 +330,197 @@ def check_review_schedule(pack: Dict[str, Any]) -> Tuple[List[str], List[str]]:
                     f"{days} exceeds the {MAX_WATCH_DAYS}-day watch convention"
                 )
 
+    return errors, warns
+
+
+def _num(v: Any) -> bool:
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return False
+    try:
+        return math.isfinite(v)
+    except OverflowError:
+        return False
+
+
+def _in(v: Any, allowed: set) -> bool:
+    """Membership that treats a list or object as 'not allowed', not as a crash."""
+    return isinstance(v, str) and v in allowed
+
+
+def _text(v: Any) -> bool:
+    return isinstance(v, str) and v.strip() != ""
+
+
+def check_bad_case(bc: Any, as_of: _dt.date | None) -> Tuple[bool, List[str], List[str]]:
+    """Return (tested, errors, warnings) for strengths_weaknesses.bad_case."""
+    errors: List[str] = []
+    warns: List[str] = []
+    top = "strengths_weaknesses.bad_case"
+    if not isinstance(bc, dict):
+        return False, [f"{top} is missing: nothing was tested"], warns
+    status = bc.get("status")
+    if status == "UNRESOLVED":
+        if not _text(bc.get("reason")):
+            errors.append(f"{top} is UNRESOLVED without a reason")
+        return False, errors, warns
+    if status != "RESOLVED":
+        return False, [f"{top}.status='{status}' is not RESOLVED or UNRESOLVED"], warns
+
+    for f in ("measure", "latest_period"):
+        if not _text(bc.get(f)):
+            errors.append(f"{top}.{f} is missing")
+    end = _date(bc.get("latest_period_end"))
+    if end is None:
+        errors.append(
+            f"{top}.latest_period_end={bc.get('latest_period_end')!r} is not an ISO "
+            f"YYYY-MM-DD date"
+        )
+    elif as_of and end > as_of:
+        errors.append(f"{top}.latest_period_end is after review_schedule.as_of")
+    elif as_of and (as_of - end).days > WARN_LATEST_AGE_DAYS:
+        warns.append(
+            f"{top}.latest_period_end is {(as_of - end).days} days before as_of; check "
+            f"that no newer period has been reported"
+        )
+
+    direction = bc.get("better_when")
+    if not _in(direction, {"higher", "lower"}):
+        errors.append(f"{top}.better_when must be 'higher' or 'lower'")
+        return True, errors, warns
+    # Worse is always negative after this, so one comparison serves both directions.
+    sign = 1 if direction == "higher" else -1
+
+    effects = bc.get("effects")
+    total: float | None = 0.0
+    if not isinstance(effects, list) or not effects:
+        errors.append(f"{top}.effects is empty: name the risks the run found")
+        effects, total = [], None
+    for i, e in enumerate(effects):
+        where = f"{top}.effects[{i}]"
+        if not isinstance(e, dict):
+            errors.append(f"{where} must be an object")
+            total = None
+            continue
+        if not _text(e.get("risk")):
+            errors.append(f"{where}.risk is missing")
+        if not _in(e.get("class"), EVIDENCE_CLASSES):
+            errors.append(f"{where}.class='{e.get('class')}' is not an evidence class")
+        held = e.get("already_in_base")
+        if not _in(held, IN_BASE):
+            errors.append(
+                f"{where}.already_in_base must be one of {sorted(IN_BASE)}: how much of "
+                f"the risk the starting figure already holds"
+            )
+        counted = e.get("counted")
+        if counted is None and "counted" in e:
+            if _text(e.get("why_not_counted")):
+                warns.append(
+                    f"{where}: '{e.get('risk')}' is not counted, so the real bad case may "
+                    f"be worse; the report must say so"
+                )
+            else:
+                errors.append(f"{where} is not counted and why_not_counted is missing")
+        elif not _num(counted):
+            errors.append(f"{where}.counted must be a number, or null with why_not_counted")
+            total = None
+        elif held == "full" and counted != 0:
+            errors.append(f"{where} is already in the base in full but counted again")
+            total = None
+        elif sign * counted > 0:
+            errors.append(f"{where}.counted improves the measure: a rescue is not an effect")
+            total = None
+        elif counted == 0 and held in ("none", "part"):
+            errors.append(
+                f"{where} counts 0 although the base does not hold all of it; size it, or "
+                f"use null with why_not_counted"
+            )
+            total = None
+        elif total is not None:
+            total += counted
+
+    latest, base, value = bc.get("latest_value"), bc.get("base_value"), bc.get("value")
+    if not (_num(latest) and _num(base) and _num(value)):
+        errors.append(f"{top} needs a numeric latest_value, base_value and value")
+        return True, errors, warns
+    if base != latest and not _text(bc.get("base_reason")):
+        errors.append(
+            f"{top}.base_value={base} is not the latest reported figure ({latest}); start "
+            f"from the latest period, or give base_reason"
+        )
+    if sign * (latest - value) <= abs(latest) * BAD_CASE_MIN_GAP:
+        errors.append(
+            f"{top}.value={value} is not clearly worse than the latest reported figure "
+            f"({latest}). That is today's level, not a bad case"
+        )
+    elif sign * (base - value) <= abs(base) * BAD_CASE_MIN_GAP:
+        errors.append(
+            f"{top}.value={value} is not clearly worse than its own starting figure "
+            f"({base}): nothing was stressed"
+        )
+    if total is not None:
+        room = max(abs(base), abs(value)) * BAD_CASE_TOLERANCE + 1e-9
+        if abs(base + total - value) > room:
+            errors.append(
+                f"{top}.value={value} does not equal base_value plus the counted effects "
+                f"({base + total:g})"
+            )
+    return True, errors, warns
+
+
+def check_strengths_weaknesses(pack: Dict[str, Any]) -> Tuple[List[str], List[str]]:
+    """A strength is what is still true in the bad case.
+
+    Two mistakes are cheap to make and invisible in the finished report: calling
+    today's good number a strength, and building the bad case on an old year so
+    that it lands on a level the company has already reported. The rules are in
+    compounder-grill/references/strengths-weaknesses.md.
+    """
+    top = "strengths_weaknesses"
+    sw = pack.get(top)
+    if _empty(sw):
+        return [], [
+            f"{top} is absent: the report cannot show which strengths hold in the bad "
+            f"case. A new run should carry it"
+        ]
+    if not isinstance(sw, dict):
+        return [f"{top} must be an object"], []
+
+    rs = pack.get("review_schedule")
+    as_of = _date(rs.get("as_of")) if isinstance(rs, dict) else None
+    tested, errors, warns = check_bad_case(sw.get("bad_case"), as_of)
+
+    seen: Dict[str, str] = {}
+    extra = {"strengths": ("closest_risk", "in_bad_case"), "unproven": ("proven_by",),
+             "weaknesses": ()}
+    for lst, more in extra.items():
+        rows = sw.get(lst)
+        if not isinstance(rows, list):
+            errors.append(f"{top}.{lst} must be a list")
+            continue
+        for i, row in enumerate(rows):
+            where = f"{top}.{lst}[{i}]"
+            if not isinstance(row, dict):
+                errors.append(f"{where} must be an object")
+                continue
+            for f in ("name", "claim") + more:
+                if not _text(row.get(f)):
+                    errors.append(f"{where}.{f} is missing")
+            cls = row.get("class")
+            if not _in(cls, EVIDENCE_CLASSES):
+                errors.append(f"{where}.class='{cls}' is not an evidence class")
+            elif lst == "strengths" and cls not in STRENGTH_CLASSES:
+                errors.append(f"{where}.class='{cls}' cannot carry a strength; move it to unproven")
+            if _text(row.get("name")):
+                name = " ".join(row["name"].lower().split())
+                if name in seen:
+                    errors.append(f"{where}: '{row['name']}' is already in {seen[name]}; a point appears once")
+                seen.setdefault(name, lst)
+    if sw.get("strengths") and not tested:
+        errors.append(f"{top}.strengths must be empty while the bad case is not resolved")
+    if sw.get("weaknesses") == []:
+        errors.append(f"{top}.weaknesses is empty: a bull-only pack fails")
+    if not _text(sw.get("verdict_effect")):
+        errors.append(f"{top}.verdict_effect is missing: say whether the verdict stands on the strengths alone")
     return errors, warns
 
 
@@ -589,6 +793,10 @@ def validate(pack_name: str, pack: Dict[str, Any]) -> Tuple[List[str], List[str]
         rs_errors, rs_warns = check_review_schedule(pack)
         errors.extend(rs_errors)
         warns.extend(rs_warns)
+
+        sw_errors, sw_warns = check_strengths_weaknesses(pack)
+        errors.extend(sw_errors)
+        warns.extend(sw_warns)
 
         cls = pack.get("compounder_class")
         if isinstance(cls, str) and cls.strip() and cls.strip() not in COMPOUNDER_CLASSES:

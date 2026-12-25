@@ -8,7 +8,7 @@ EXPECTED = {
     'market-growth-intelligence': ['SKILL.md','references/methodology-router.md','references/research-foundations.md','references/growth-decomposition.md'],
     'business-economic-engine': ['SKILL.md','references/economic-unit-guide.md','references/evidence-ledger.md','references/life-cycle-stage.md'],
     'reinvestment-runway': ['SKILL.md','references/reinvestment-methods.md','references/runway-methods.md','references/emerging-compounder.md'],
-    'compounder-grill': ['SKILL.md','references/falsification-tests.md','references/potential-rubric.md','references/confidence-rubric.md','references/hurdle-rates.md','references/reverse-reality-check.md'],
+    'compounder-grill': ['SKILL.md','references/falsification-tests.md','references/potential-rubric.md','references/confidence-rubric.md','references/hurdle-rates.md','references/reverse-reality-check.md','references/strengths-weaknesses.md'],
     'compounder-bf-report': ['SKILL.md','references/report-template.md','references/citation-standard.md','references/design_system.md','references/logos.md','references/report_template.html'],
     'compounder-stage-chart': ['SKILL.md','references/stage-classification.md','references/stage-business-alignment.md','references/chart-capture.md'],
     'compounder-accumulation-plan': ['SKILL.md','references/gate.md','references/price-implied-expectations.md','references/expected-return-math.md','references/accumulation-plan.md','references/research-foundations.md'],
@@ -218,6 +218,21 @@ for rel, terms in v4_checks.items():
                 errors.append(f'{rel}: missing V4 term {term}')
     else:
         errors.append(f'MISSING {rel}')
+
+# V5: the report shows which strengths are still true in the bad case, and what is unproven.
+v5_checks = {
+ 'compounder-grill/SKILL.md':['strengths that hold in the bad case','references/strengths-weaknesses.md'],
+ 'future-compounder/references/pipeline-contract.md':['strengths_weaknesses','latest_value','why_not_counted','proven_by','in_bad_case'],
+ 'compounder-bf-report/SKILL.md':['strengths_weaknesses'],
+ 'compounder-bf-report/references/report-template.md':['strengths_weaknesses','verdict_effect','ข้อดีที่ยืนได้แม้ในฉากแย่'],
+ 'compounder-bf-report/references/report_template.html':['id="balance"','href="#balance"','ตัวเลขดีวันนี้ แต่ยังไม่พิสูจน์'],
+}
+for rel, terms in v5_checks.items():
+    pp=ROOT/rel
+    tt=pp.read_text(encoding='utf-8').lower() if pp.exists() else ''
+    for term in terms:
+        if term.lower() not in tt:
+            errors.append(f'{rel}: missing V5 term {term}')
 
 # The report template is a real, fillable HTML scaffold — not prose about one. The
 # mobile TOC script is the part that has broken before, so its shape is pinned here.

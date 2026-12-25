@@ -351,6 +351,63 @@ A market-capitalisation anchor is optional and secondary; where used it states i
 multiple assumption on the same line and never appears without the operational
 path beside it.
 
+`strengths_weaknesses` carries the three lists the report shows the reader, sorted
+by `compounder-grill/references/strengths-weaknesses.md`:
+
+```
+"strengths_weaknesses": {
+  "bad_case": {
+    "status": "RESOLVED",
+    "measure": "profit per machine", "better_when": "higher",
+    "latest_period": "2026-Q3", "latest_period_end": "2026-09-30", "latest_value": 80,
+    "base_value": 80,
+    "effects": [
+      {"risk": "new tax", "already_in_base": "part", "counted": -9, "class": "ESTIMATE"},
+      {"risk": "rival price cuts", "already_in_base": "none", "counted": -10, "class": "ESTIMATE"},
+      {"risk": "export ban", "already_in_base": "none", "counted": null, "class": "UNVERIFIED",
+       "why_not_counted": "no sales split by country is disclosed"}
+    ],
+    "value": 61
+  },
+  "strengths": [
+    {"name": "Net cash", "claim": "cash exceeds debt by 500", "class": "FACT",
+     "closest_risk": "suppliers ask to be paid sooner", "in_bad_case": "about 300 is left"}
+  ],
+  "unproven":   [{"name": "Return on capital", "claim": "40% today", "class": "DERIVED",
+                  "proven_by": "above 25% in the FY2027 results, with the tax in full"}],
+  "weaknesses": [{"name": "Profit per machine", "claim": "down from 100 to 80", "class": "FACT"}],
+  "verdict_effect": "the verdict does not stand on net cash alone; it rests on the return"
+}
+```
+
+`class` on a line describes today's claim. A pack without this field is warned about,
+not refused, so runs finished before it existed stay valid; a new run should carry it.
+Where it is present the validator enforces:
+
+- `measure` and `latest_period` are named, and `latest_value` is always stated: the newest
+  reported figure, on the same footing as `base_value` (where the base is twelve months
+  of a seasonal business, the twelve months ending in the latest period). `value` is
+  worse than both by more than 5%, in the direction `better_when` (`higher` or `lower`) gives. A bad case
+  that lands on the level already reported fails, whatever base it started from.
+- `base_value` normally equals `latest_value`. Where it does not, `base_reason` says why.
+- `latest_period_end` is a date on or before `review_schedule.as_of`. Older than 190 days
+  is warned about: a newer period has probably been reported.
+- `effects` is not empty. Each names its `risk`, its `class`, and how much of it is
+  `already_in_base` (`none`, `part`, `full`). `counted` is adverse: a rescue is not an
+  effect. A risk that is `full` counts 0; any other
+  counts something. A risk that cannot be sized has
+  `counted: null` with `why_not_counted`, and is warned about.
+- `value` equals `base_value` plus the `counted` effects, within 2%.
+- `strengths` may be empty, and must be when `bad_case.status` is `UNRESOLVED` (with a
+  `reason`); no other status is accepted. `weaknesses` may not be empty: a bull-only pack fails.
+- A strength's `class` is `FACT`, `DERIVED` or `ESTIMATE`, and it says its `closest_risk`
+  and what is left `in_bad_case`. An unproven number says what it is `proven_by`.
+- One name appears once across the three lists, and `verdict_effect` is filled.
+
+The validator cannot tell whether the latest figure is really the latest, whether a
+risk was left out, or whether a line is true; that stays with the reviewer. The share
+price goes in none of the lists: price stays out of this pack.
+
 `compounder_class` is a categorical reading that survives changes in the label.
 `Great Business, Narrow Runway` is the case of high returns on capital the business
 cannot absorb — excellent economics, limited compounding — and must not be recorded

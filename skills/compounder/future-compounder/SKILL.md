@@ -88,6 +88,7 @@ Verify explicitly:
 12. Does the verdict carry a review date, the event that settles it, and what would force an earlier look?
 13. Does the chart stage, crossed with the business life-cycle stage, agree or disagree — and if it disagrees, has that been read as information rather than resolved by preference?
 14. Did the accumulation gate decide the plan's existence, and where it blocked, does the report stop at the verdict with the unblock conditions stated?
+15. Is every listed strength still true in a bad case that starts from the latest reported period and combines the risks this run found, with everything else moved to the unproven or weakness list?
 
 If a thesis-critical answer remains unknown, preserve `UNRESOLVED`, reduce certainty, and surface the next evidence needed.
 

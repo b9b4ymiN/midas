@@ -350,7 +350,7 @@ Pull Steps 2–4.5 into a decision. Read and follow the **`investment-synthesis`
 - **From Step 4** — the recent-quarter execution read and the upcoming-quarter setup (is the stock priced for perfection or for pessimism?).
 - **From Step 4.5** — the TradingView chart image, technical condition, entry zone, stop, target(s), R-multiple, timing verdict, and invalidation level.
 
-It first selects the **Key Investment Insight**, then produces: a one-paragraph **thesis** in Damodaran's voice; a probability-weighted Bull/Base/Bear **scenario timeline** (~12 / 24 / 36 mo) with expected value; a **conditional investment plan** (entry vs fair value, margin of safety, sizing & staging, conviction-builders, thesis-breakers, horizon) tailored to the setup archetype; and the **key risks** ranked by impact.
+It first selects the **Key Investment Insight**, then produces: a one-paragraph **thesis** in Damodaran's voice; a probability-weighted Bull/Base/Bear **scenario timeline** (~12 / 24 / 36 mo) with expected value; a **conditional investment plan** (entry vs fair value, margin of safety, sizing & staging, conviction-builders, thesis-breakers, horizon) tailored to the setup archetype; the **key risks** ranked by impact; and **three numbered lists**: strengths that hold in the bad case, numbers that are good today but not proven, and weaknesses.
 
 Anchor every target to the Step-3 fair value and its drivers — do not invent prices the valuation doesn't support. The plan is conditional, never a buy/sell command. Restate the **not-financial-advice** disclaimer here.
 
@@ -380,7 +380,7 @@ Read and follow the **`bf-report`** skill to generate the deliverable, using Ste
 - **Step 3** → §2 Financial Dashboard (the ~20-metric snapshot with 5-yr trends) and §3 Valuation (methods, DCF build, sensitivity heatmap, peers, SOTP-if-any).
 - **Step 4** → §4 Earnings & Sentiment.
 - **Step 4.5** → §5 Technical Timing (TradingView chart image, top-down read, entry zone, stop, targets, R, timing verdict).
-- **Step 5** → the Executive-Summary Key Investment Insight + thesis + verdict band, §6 Scenarios & Investment Plan, and §7 Key Risks.
+- **Step 5** → the Executive-Summary Key Investment Insight + thesis + verdict band + three lists, §6 Scenarios & Investment Plan, and §7 Key Risks.
 
 `bf-report` owns the house style (sober editorial palette, sticky linked TOC, numbered/anchored sections, judgement-coloured metrics, inline SVG sparklines, the moat meter, print CSS) — **do not** brand-match the palette to the company. It writes one `.html` via bash heredoc, then presents it. For Thai investors, write the report in **Thai** unless the user explicitly asks otherwise. The final HTML must be responsive and usable on mobile, with no horizontal overflow in the first viewport or key tables.
 
