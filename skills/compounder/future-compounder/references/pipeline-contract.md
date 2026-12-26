@@ -351,6 +351,25 @@ A market-capitalisation anchor is optional and secondary; where used it states i
 multiple assumption on the same line and never appears without the operational
 path beside it.
 
+`strengths_weaknesses` carries what the company is facing, the scenarios, the three
+lists, which side is heavier and the hand-off to the numbers. Its fields, a complete
+example and the rules are in `compounder-grill/references/strengths-weaknesses.md`; the
+checks are `scripts/strengths_weaknesses.py`, the same file on every research line. In
+this pack:
+
+- `as_of` is taken from `review_schedule.as_of`.
+- `handoff.safety.kind` is `GROWTH_CUSHION`: this line sets no price, so weaknesses nobody
+  could size take points (0.1 to 5) off the growth the accumulation plan may lean on. The
+  plan passes them to `plan_math.py --extra-cushion`.
+- A sized weakness is already in `durable_growth` or a leg rating, and `model_input` shows
+  the figure before and after.
+- `validate_pack.py --require-lists`, used on every new run, refuses a pack without the
+  field. Without the flag it is a warning, so runs finished before it existed stay valid.
+
+The script cannot tell whether a figure is true, whether a risk was left out, or whether
+two risks share a cause; that stays with the reviewer. The share price goes in none of
+the lists: price stays out of this pack.
+
 `compounder_class` is a categorical reading that survives changes in the label.
 `Great Business, Narrow Runway` is the case of high returns on capital the business
 cannot absorb — excellent economics, limited compounding — and must not be recorded
@@ -416,6 +435,7 @@ Required fields:
 - `expectation_gap` — direction (`PRICE_ASKS_LESS` · `PRICE_ASKS_ABOUT_THE_SAME` · `PRICE_ASKS_MORE` · `UNRESOLVED`), size, and the `durable_growth` figure it was compared against, on the same real-or-nominal basis
 - `expected_return_paths` — three scenarios decomposed into business growth, shareholder yield, and multiple change, each with the assumption behind it
 - `accumulation_bands` — three price ranges with the condition that defines each
+- `extra_cushion` — copied from `plan_math.json`: the growth taken off for weaknesses nobody could size. A run-directory check refuses a plan whose figure differs from `strengths_weaknesses.handoff.safety.points` / 100
 - `staging` — how a position is built, tied to `stage_alignment` and expressed as conditions
 - `position_bounds` — the size range the plan is written against, as a range with its reasoning
 - `add_rules`, `pause_rules`, `exit_rules` — each wired to `kill_conditions`, `upgrade_conditions`, or a named stage event

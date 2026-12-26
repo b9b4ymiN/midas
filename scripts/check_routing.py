@@ -24,7 +24,10 @@ phrases that ask it) and fails when:
       both-stock-analysis).
   RT8 a line's or the router's description is longer than 1024 characters,
       the Agent Skills limit (agentskills.io/specification); a client may cut
-      it, and the closing "Not for:" sentence is the part that goes first.
+      it, and the closing "Not for:" sentence is the part that goes first;
+  RT9 the vendored copies of references/strengths-weaknesses.md or of the script
+      that enforces it, strengths_weaknesses.py, differ, or a skill that ships
+      the rule never tells the reader to open it.
 
 Usage: python scripts/check_routing.py [repo-root]     exit 0 pass, 1 fail.
 stdlib only.
@@ -44,6 +47,15 @@ ROUTE_COPIES = ("skills/pipeline/report-storytelling/scripts/midas_route.py",
                 "skills/stock-grill/scripts/midas_route.py",
                 "skills/compounder/compounder-bf-report/scripts/midas_route.py",
                 "skills/quality-equity-research/scripts/midas_route.py")
+
+# The skill that settles the verdict on each research line ships the rule for
+# strengths and weaknesses; the report skills render what it sorted.
+SW_RULE = "references/strengths-weaknesses.md"
+SW_SKILLS = ("skills/compounder/compounder-grill", "skills/pipeline/investment-synthesis",
+             "skills/quality-equity-research")
+SW_SCRIPTS = ("skills/pipeline/investment-synthesis/scripts/strengths_weaknesses.py",
+              "skills/compounder/future-compounder/scripts/strengths_weaknesses.py",
+              "skills/quality-equity-research/scripts/strengths_weaknesses.py")
 
 
 def description(skill_md: str) -> str:
@@ -168,6 +180,21 @@ def check(root: Path) -> list[str]:
         if tuple(names) != tuple(mod.RESEARCH_LINES):
             errors.append(f"RT5 lines.json lists {names} but midas_route.py RESEARCH_LINES is "
                           f"{list(mod.RESEARCH_LINES)}")
+
+    first_rule = root / SW_SKILLS[0] / SW_RULE
+    for skill in SW_SKILLS:
+        rule, md = root / skill / SW_RULE, root / skill / "SKILL.md"
+        if not rule.is_file():
+            errors.append(f"RT9 missing {skill}/{SW_RULE}")
+        elif first_rule.is_file() and rule.read_bytes() != first_rule.read_bytes():
+            errors.append(f"RT9 {skill}/{SW_RULE} differs from {SW_SKILLS[0]}/{SW_RULE}; copy it again")
+        if not md.is_file() or SW_RULE not in md.read_text(encoding="utf-8"):
+            errors.append(f"RT9 {skill}/SKILL.md does not point to {SW_RULE}")
+    for c in SW_SCRIPTS:
+        if not (root / c).is_file():
+            errors.append(f"RT9 missing {c}")
+        elif (root / SW_SCRIPTS[0]).is_file() and (root / c).read_bytes() != (root / SW_SCRIPTS[0]).read_bytes():
+            errors.append(f"RT9 {c} differs from {SW_SCRIPTS[0]}; copy it again")
     return errors
 
 

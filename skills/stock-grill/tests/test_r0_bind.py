@@ -53,6 +53,18 @@ class BindTests(R0Case):
         self.assertEqual(self.run_r0(CLEAN), [])
         self.assertEqual(self.rc, 0)
 
+    def test_numbered_strengths_and_weaknesses_lists_are_read_like_prose(self):
+        """bf-report shows three numbered lists: the list numbers are not figures,
+        the figures inside the lines are."""
+        lines = "".join("<li><b>Point:</b> still true in every scenario. [estimate]</li>" for _ in range(14))
+        good = "<h3>Strengths in every scenario</h3><ol>" + lines + "</ol>" \
+               "<h3>Weaknesses</h3><ol><li><b>Price gap:</b> the price is 13.40 baht. [fact]</li></ol>"
+        page = CLEAN.replace('<section id="s1">', good + '<section id="s1">', 1)
+        self.assertNotEqual(page, CLEAN)
+        self.assertEqual(self.run_r0(page), [])
+        self.run_r0(page.replace("still true in every scenario", "still 77.7 in every scenario", 1))
+        self.assertEqual(self.rc, 1)
+
     def test_pipeline_mode_without_manifest_is_high(self):
         f = self.run_r0(CLEAN, "--strict", manifest=False)
         self.assertIn("BIND_NOT_RUN", self.codes(f, "high"))

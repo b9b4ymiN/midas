@@ -42,6 +42,22 @@ _Avoid_: stock type, category, style
 The market has already discounted the best case, leaving little room to beat — even good results may not lift the price, or may push it down.
 _Avoid_: overvalued, expensive
 
+**Worst scenario**:
+The last of the few scenarios that test the business on one measure. It starts from the latest reported period, counts only the effects that period does not already hold, and combines every material business risk the report found, with no rescue. A business may end within 5% of today only when every risk is sized and has a reason.
+_Avoid_: bad case, bear case (a price path with a probability), stress test
+
+**Strength in every scenario**:
+A point that is still true in the Worst scenario: a level that is still there, a cushion with something left above its limit, or a position that protected the measure the last time it was under pressure. The only kind of point a report may list as a strength.
+_Avoid_: positive, advantage, bull point
+
+**Unproven number**:
+A figure that is good today but that the Worst scenario would take away, or that a risk nobody could size bears on. Listed with what would prove it, never as a strength, and it carries nothing when the sides are weighed.
+_Avoid_: potential strength, soft positive
+
+**Heavier side**:
+Strengths or weaknesses, by the weight of the point that decides and never by how many points each list has. A weakness that could end the company decides, whatever the strengths.
+_Avoid_: score, net positive
+
 ## Narrative (Damodaran)
 
 **Four story pillars**:

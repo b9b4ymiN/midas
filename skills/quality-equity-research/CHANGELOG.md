@@ -1,3 +1,9 @@
+# V1.5.0 — Strengths and weaknesses, weighed
+
+- The P05 final report says what the company is facing, tests it in a few scenarios on one business measure, and lists strengths that hold in every scenario, numbers that are good today but not proven, and weaknesses. It then names the heavier side and the point that decides it (`references/strengths-weaknesses.md`, the same file on every midas line).
+- A weakness that can be sized goes into the model; one that cannot adds points to the mandate's minimum MOS. Never both.
+- `validate_gate.py` checks the lists at P05 (`scripts/strengths_weaknesses.py`), finds them in the final report, and holds INVESTMENT_CANDIDATE to the raised MOS. A manifest without the `strengths_weaknesses` key, made before this version, is warned about and stays valid.
+
 # V1.4.0 — midas line 3
 
 - Lives in the midas repo as the router's third research line, with an English description that owns the stage-by-stage, approve-each-gate, own-return-target question and names the other two lines under "Not for".

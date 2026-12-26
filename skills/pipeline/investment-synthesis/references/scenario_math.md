@@ -64,6 +64,8 @@ Margin of safety = the discount to fair value you demand before committing. It s
 | Moderate confidence, average quality | ~20–30% |
 | Low confidence, thin/negative spread, high leverage, wide scenario range, "plausible-only" story | ~35–50%+ |
 
+A weakness that could be sized is already in fair value, so it does not raise the discount again. Weaknesses that could not be sized add the points in `handoff.safety` (SKILL.md Step 6) to the figure from this table.
+
 The worse the business quality and the wider the range of outcomes, the more you insist on price protection. A great business needs less discount than a fragile one — but "great" still does not mean "any price."
 
 ---

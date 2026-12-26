@@ -37,8 +37,11 @@ Read `references/price-implied-expectations.md`, then:
 python skills/compounder/compounder-accumulation-plan/scripts/plan_math.py \
     --price <last close> --fcf-per-share <owner cash flow per share> \
     --required-return 0.09 --durable-growth <durable_growth.nominal> \
-    --archetype <from the gate> --out run/<TICKER>-<DATE>/plan_math.json
+    --archetype <from the gate> --extra-cushion <safety points / 100> \
+    --out run/<TICKER>-<DATE>/plan_math.json
 ```
+
+`--extra-cushion` carries the weaknesses nobody could size: `strengths_weaknesses.handoff.safety.points` from the thesis pack, as a fraction (2 points is 0.02), and 0 when the pack has none. A weakness that was sized is already in `durable_growth` and is not added here.
 
 Three things this step must get right:
 
@@ -67,7 +70,7 @@ The plan wires into work that already exists rather than inventing new triggers:
 ## Step 5: Write and validate the pack
 
 ```bash
-python skills/compounder/future-compounder/scripts/validate_pack.py run/<TICKER>-<DATE>/ --stage accumulation_pack
+python skills/compounder/future-compounder/scripts/validate_pack.py run/<TICKER>-<DATE>/ --stage accumulation_pack --require-lists
 ```
 
 ## What this skill does not produce

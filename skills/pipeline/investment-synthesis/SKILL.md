@@ -93,6 +93,28 @@ The 3–5 assumptions that move the answer most, plainly stated and ranked by im
 
 ---
 
+## Step 6: Strengths, unproven numbers, weaknesses
+
+Read `references/strengths-weaknesses.md`. Say what the company is facing, test the business in a few scenarios on one measure, and sort what the research found into three numbered lists: **strengths in every scenario**, **good today, not proven**, and **weaknesses**. Then say which side is heavier and which point decides it. Take the risks from Step 5 and the thesis-breakers, such as a tax or a rival's prices. Leave out valuation inputs such as WACC and terminal growth.
+
+These scenarios are not the Bull/Base/Bear of Step 3. Those are price paths with probabilities; these test the business, and no price or fair value appears in the lists.
+
+Write the result as `strengths_weaknesses.json` beside the synthesis (`safety.kind` is `MARGIN_OF_SAFETY`) and run:
+
+```bash
+python scripts/strengths_weaknesses.py strengths_weaknesses.json --render <th|en>
+```
+
+A non-zero exit stops the synthesis. Paste the printed lists into the output as they stand.
+
+**Then carry them into the numbers, each weakness once:**
+
+- **Sized** (`MODEL`): the base case must already hold it. If the valuation used a better figure than `handoff.base_case_value` or a `model_input`, send it back to `company-valuation` and take the new fair value. Do not also raise the Bear probability or the margin of safety for the same cause.
+- **Not sized** (`SAFETY`): add `handoff.safety.points` to the required margin of safety of Step 4, and say so there.
+- **Heavier side**: if what has to be true rests on an unproven number, say so in the thesis paragraph and set the scenario probabilities and the sizing again with that in mind.
+
+---
+
 ## Output format
 
 ```
@@ -108,7 +130,7 @@ The 3–5 assumptions that move the answer most, plainly stated and ranked by im
 [the bull/base/bear timeline table + probabilities + E[return] + asymmetry note]
 
 ## Investment plan
-- Entry & margin of safety: ...
+- Entry & margin of safety: ... [including the points added for weaknesses that could not be sized]
 - Sizing & staging: ...
 - Conviction-builders (watch each quarter): ...
 - Thesis-breakers (exit triggers): ...
@@ -117,6 +139,9 @@ The 3–5 assumptions that move the answer most, plainly stated and ranked by im
 
 ## Key risks
 [3-5, ranked by impact on fair value]
+
+## Strengths, unproven numbers, weaknesses
+[the text strengths_weaknesses.py --render prints: what the company is facing and the scenarios · strengths in every scenario · good today, not proven · weaknesses · which side is heavier, into the numbers, verdict, watch]
 
 ## Disclaimer
 Research and educational output only. Not financial advice.
@@ -133,6 +158,8 @@ Research and educational output only. Not financial advice.
 ---
 
 ## Reference Files
+- `references/strengths-weaknesses.md` — How to test the business in a few scenarios, sort and weigh every point, and carry each weakness into the numbers once. Holds the JSON example. Read at Step 6.
+- `scripts/strengths_weaknesses.py` — Checks that JSON, prints the lists in Thai or English, and finds them in a finished report.
 - `references/scenario_math.md` — Turning fair value into a 12/24/36-month timeline, the value-to-price convergence model, expected-value math, probability discipline, and the margin-of-safety / position-sizing guide.
 - `references/thesis_patterns.md` — Setup archetypes (quality compounder, deep-value/turnaround, cyclical mid-cycle, GARP) and how the plan, sizing, and what-to-watch differ for each.
 - `references/hook_patterns.md` — Investment-hook patterns and the Suzuki case example; use as prompts for judgement, not as mechanical rules.
