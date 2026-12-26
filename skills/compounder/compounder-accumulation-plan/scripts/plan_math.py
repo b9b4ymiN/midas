@@ -171,12 +171,13 @@ def band_discrimination(bands_list, price):
 
 
 def bands(cash_flow, durable, required_return, archetype, horizon=HORIZON,
-          terminal_growth=TERMINAL_GROWTH):
+          terminal_growth=TERMINAL_GROWTH, extra_cushion=0.0):
     """Invert the expectations arithmetic into three price ranges."""
     cushion = ARCHETYPE_CUSHION.get(archetype)
     stretch = ARCHETYPE_STRETCH.get(archetype)
     if cash_flow is None or durable is None or cushion is None:
         return None
+    cushion += extra_cushion
     accumulate_to = price_for_growth(cash_flow, durable - cushion, required_return,
                                      horizon, terminal_growth)
     stretch_from = price_for_growth(cash_flow, durable + stretch, required_return,
@@ -192,7 +193,9 @@ def bands(cash_flow, durable, required_return, archetype, horizon=HORIZON,
                           f"than {round((durable - cushion) * 100, 1)}% growth a year, "
                           f"against the {round(durable * 100, 1)}% the engine has "
                           f"shown — a cushion of {round(cushion * 100, 1)} points for "
-                          f"a {archetype} plan"),
+                          f"a {archetype} plan"
+                          + (f", {round(extra_cushion * 100, 1)} of them for weaknesses "
+                             f"nobody could size" if extra_cushion else "")),
         },
         {
             "band": "hold, do not chase",
@@ -285,7 +288,8 @@ def return_paths(durable, shareholder_yield, current_multiple, median_multiple,
 def build(args):
     cash_flow = args.fcf_per_share
     computed_bands = bands(cash_flow, args.durable_growth, args.required_return,
-                           args.archetype, args.horizon, args.terminal_growth)
+                           args.archetype, args.horizon, args.terminal_growth,
+                           args.extra_cushion)
     implied = implied_growth(args.price, cash_flow, args.required_return,
                              args.horizon, args.terminal_growth)
     unresolved_reason = None
@@ -331,6 +335,7 @@ def build(args):
                                               args.horizon),
         "accumulation_bands": computed_bands
         or "UNRESOLVED — the bands need a positive cash flow and a durable growth figure",
+        "extra_cushion": args.extra_cushion,
         "band_discrimination": band_discrimination(computed_bands, args.price),
     }
 
@@ -354,8 +359,13 @@ def main(argv=None):
     ap.add_argument("--median-multiple", type=float, default=None)
     ap.add_argument("--archetype", choices=sorted(ARCHETYPE_CUSHION),
                     default="proven-compounder")
+    ap.add_argument("--extra-cushion", type=float, default=0.0,
+                    help="growth taken off for weaknesses nobody could size, as a fraction: "
+                         "strengths_weaknesses.handoff.safety.points / 100")
     ap.add_argument("--out", default=None, help="write the fragment to this JSON file")
     args = ap.parse_args(argv)
+    if not 0 <= args.extra_cushion <= 0.05:
+        ap.error("--extra-cushion is a fraction from 0 to 0.05 (2 points is 0.02)")
 
     fragment = build(args)
     text = json.dumps(fragment, ensure_ascii=False, indent=2)

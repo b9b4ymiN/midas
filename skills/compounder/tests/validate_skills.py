@@ -219,13 +219,15 @@ for rel, terms in v4_checks.items():
     else:
         errors.append(f'MISSING {rel}')
 
-# V5: the report shows which strengths are still true in the bad case, and what is unproven.
+# V5: the report shows which strengths hold in every scenario, what is unproven, and which side is heavier.
 v5_checks = {
- 'compounder-grill/SKILL.md':['strengths that hold in the bad case','references/strengths-weaknesses.md'],
- 'future-compounder/references/pipeline-contract.md':['strengths_weaknesses','latest_value','why_not_counted','proven_by','in_bad_case'],
- 'compounder-bf-report/SKILL.md':['strengths_weaknesses'],
- 'compounder-bf-report/references/report-template.md':['strengths_weaknesses','verdict_effect','ข้อดีที่ยืนได้แม้ในฉากแย่'],
- 'compounder-bf-report/references/report_template.html':['id="balance"','href="#balance"','ตัวเลขดีวันนี้ แต่ยังไม่พิสูจน์'],
+ 'compounder-grill/SKILL.md':['strengths that hold in every scenario','references/strengths-weaknesses.md','GROWTH_CUSHION'],
+ 'future-compounder/references/pipeline-contract.md':['strengths_weaknesses','--require-lists','--extra-cushion','GROWTH_CUSHION'],
+ 'compounder-bf-report/SKILL.md':['strengths_weaknesses','--in-report'],
+ 'future-compounder/SKILL.md':['--require-lists'],
+ 'compounder-accumulation-plan/SKILL.md':['--extra-cushion'],
+ 'compounder-bf-report/references/report-template.md':['strengths_weaknesses','ข้อดีที่ยืนได้ทุกฉาก','ฝั่งไหนหนักกว่า'],
+ 'compounder-bf-report/references/report_template.html':['id="balance"','href="#balance"','ดีวันนี้ รอพิสูจน์','ฝั่งไหนหนักกว่า'],
 }
 for rel, terms in v5_checks.items():
     pp=ROOT/rel

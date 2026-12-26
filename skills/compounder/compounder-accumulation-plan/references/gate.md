@@ -58,6 +58,8 @@ Where both the narrow-runway and the emerging conditions hold, **narrow-runway w
 | Size the plan is written against | full | a fraction, with the rest held back for the evidence | full, but only inside the band |
 | What ends it | a kill condition | evidence failing to arrive by a stated date | the price leaving the band, or a kill condition |
 
+A thesis pack can widen the cushion: `strengths_weaknesses.handoff.safety.points` adds the points that its unsized weaknesses call for (`--extra-cushion`), on top of the archetype's own.
+
 The asymmetry between the first and last row is the point. A proven compounder is damaged by waiting for a perfect price; a narrow-runway business is damaged by not waiting for one.
 
 ---

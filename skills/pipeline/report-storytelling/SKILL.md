@@ -40,7 +40,7 @@ Required for full Midas invocation:
 - The complete business narrative and industry/reinvestment/moat findings.
 - Financial-health time series and valuation **with source definitions**, WACC, DCF/relative/SOTP tables, scenarios and sensitivity matrix.
 - Earnings actual/consensus, source dates, technical timing and chart metadata.
-- The completed Investment Synthesis: key insight, thesis, scenario probabilities, risks, conditional plan, and the three numbered lists (strengths that hold in the bad case, good today but not proven, weaknesses). Keep those as numbered lists, in the order given, and bind their figures to claims.
+- The completed Investment Synthesis: key insight, thesis, scenario probabilities, risks, conditional plan, and the lists `strengths_weaknesses.py --render` printed (what the company is facing, strengths in every scenario, good today but not proven, weaknesses, which side is heavier). Carry that text over word for word, as numbered lists; Step 7 looks for every line. Explain a hard term elsewhere, and bind their figures to claims.
 - Source citations/references and available unresolved data-quality flags.
 
 If an input is missing, **record the gap**; do not fill it by guesswork. Preserve the known sections and block finalization only when the absence prevents a consequential claim from being supported.

@@ -237,24 +237,36 @@
         <p>[What you pay · what you get · what has to be true · the asymmetry.]</p>
         <p class="small muted">Valuation build in <a href="#s3">§3</a>; technical timing in <a href="#s5">§5</a>; scenarios &amp; plan in <a href="#s6">§6</a>; risks in <a href="#s7">§7</a>.</p>
       </div>
-      <!-- FILL: the three lists from investment-synthesis Step 6, as sorted there. In a Thai
-           report the headings are ข้อดีที่ยืนได้แม้ในฉากแย่ / ตัวเลขดีวันนี้ แต่ยังไม่พิสูจน์ / ข้อเสีย.
-           The label prints as a plain word: fact, calculated, estimate, management says, not confirmed.
-           No strength survived: replace the first list with one sentence that says so. -->
-      <p style="margin-top:22px;">[The bad case: the latest reported figure and its period, what was added, where it lands.]</p>
-      <h3>Strengths that hold in the bad case</h3>
+      <!-- FILL: the block investment-synthesis Step 6 printed (strengths_weaknesses.py --render).
+           Keep its text word for word; Step 7 looks for every line. In a Thai report the headings are
+           กำลังเผชิญอะไร / ข้อดีที่ยืนได้ทุกฉาก / ดีวันนี้ รอพิสูจน์ / ข้อเสีย / ฝั่งไหนหนักกว่า.
+           No strength survived: the first list is the one sentence that says so. -->
+      <h3>What [Company] is facing</h3>
+      <p>[facing]</p>
+      <table>
+        <thead><tr><th>Scenario</th><th class="num">[Measure (unit)]</th></tr></thead>
+        <tbody>
+          <tr><td>Today ([latest period])</td><td class="num">[latest value]</td></tr>
+          <tr><td>[Scenario, from coping to worst]</td><td class="num">[value]</td></tr>
+        </tbody>
+      </table>
+      <p>[Any risk that could not be sized, and that the worst scenario could be worse.]</p>
+      <h3>Strengths in every scenario</h3>
       <ol>
-        <li><b>[Name]:</b> [What it means, then the figure; the risk that came closest and what is left.] <span class="small muted">[fact]</span></li>
+        <li><b>[Name]:</b> [Claim. Today, what is left in the worst scenario, the closest risk.] <span class="small muted">[weight · fact]</span></li>
       </ol>
       <h3>Good today, not proven</h3>
       <ol>
-        <li><b>[Name]:</b> [The figure today, and the measure, level and report that would prove it.] <span class="small muted">[calculated]</span></li>
+        <li><b>[Name]:</b> [Claim. The measure, level and report that would prove it.] <span class="small muted">[weight · calculated]</span></li>
       </ol>
       <h3>Weaknesses</h3>
       <ol>
-        <li><b>[Name]:</b> [What is already worse or certain to come, how far, and when.] <span class="small muted">[estimate]</span></li>
+        <li><b>[Name]:</b> [Claim. The input it changes, from and to, or why it cannot be sized.] <span class="small muted">[weight · timing · model or margin of safety · estimate]</span></li>
       </ol>
-      <p>[What the lists do to the thesis: does it stand if only the first list is counted?]</p>
+      <h3>Which side is heavier: [side]</h3>
+      <p><b>Deciding point:</b> [Point, and why.]</p>
+      <p><b>Into the numbers:</b> [Base-case level of the measure, and points added to the margin of safety.]</p>
+      <p><b>Verdict:</b> [Verdict.] <b>Watch:</b> [Measure, level, report.]</p>
     </section>
 
     <!-- ============ 1 · BUSINESS & NARRATIVE (business-narrative) ============ -->

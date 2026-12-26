@@ -123,7 +123,7 @@ p{margin:0 0 16px}
 .balance h3.holds{border-left-color:var(--good)}
 .balance h3.unproven{border-left-color:var(--warn)}
 .balance h3.weak{border-left-color:var(--risk)}
-.cls{font-size:13px;color:var(--ink-2);white-space:nowrap}
+.cls{font-size:13px;color:var(--ink-2)}
 
 /* --- tables -------------------------------------------------------------- */
 .tablewrap{overflow-x:auto;margin:20px 0}
@@ -251,7 +251,7 @@ footer{max-width:1160px;margin:0 auto;padding:26px 28px 60px;border-top:var(--ru
   <ol id="toclist">
     <li><a href="#summary">สรุปให้ก่อน</a></li>
     <li><a href="#verdict">เกรดและวันทบทวน</a></li>
-    <li><a href="#balance">อะไรดีจริง อะไรยังไม่พิสูจน์?</a></li>
+    <li><a href="#balance">กำลังเผชิญอะไร ฝั่งไหนหนักกว่า?</a></li>
     <li><a href="#s1">1 · เขาทำเงินจากอะไร?</a></li>
     <li><a href="#s2">2 · การเติบโตมาจากไหน?</a></li>
     <li><a href="#s3">3 · เงินที่ใส่เพิ่ม ได้กลับมาเท่าไร?</a></li>
@@ -331,33 +331,42 @@ footer{max-width:1160px;margin:0 auto;padding:26px 28px 60px;border-top:var(--ru
 </section>
 
 <!-- ========================= THE THREE LISTS =========================== -->
-<!-- From compounder_thesis_pack.strengths_weaknesses, sorted there and not here.
-     Every line: bold name, colon, what it means, the figure, then the evidence class
-     of today's figure in words beside its marker. No line survived the bad case: replace the first list
-     with one sentence that says so. Never the share price. -->
+<!-- Text from strengths_weaknesses.py --render on the thesis pack: same points, order and
+     headings, with the evidence marker added after the class. No strength survived: the
+     first list is the one sentence that says so. Never the share price. -->
 <section id="balance" class="balance">
-  <div class="sechead"><span class="secno">3 LISTS</span><h2>อะไรดีจริง อะไรยังไม่พิสูจน์ อะไรแย่?</h2></div>
+  <div class="sechead"><span class="secno">3 LISTS</span><h2>[Company] กำลังเผชิญอะไร</h2></div>
   <div class="rule"></div>
-  <p>[The bad case: the latest reported figure and its period, what was added, where it lands.]</p>
+  <p>[facing]</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>ฉาก</th><th>[Measure (unit)]</th></tr></thead>
+    <tbody>
+      <tr><td>วันนี้ ([latest period])</td><td>[latest value]</td></tr>
+      <tr><td>[Scenario, from coping to worst]</td><td>[value]</td></tr>
+    </tbody>
+  </table></div>
+  <p>[Any risk that could not be sized, and that the worst scenario could be worse.]</p>
 
-  <h3 class="holds">ข้อดีที่ยืนได้แม้ในฉากแย่</h3>
+  <h3 class="holds">ข้อดีที่ยืนได้ทุกฉาก</h3>
   <ol>
-    <li><b>[Name]:</b> [What it means, then the figure. The risk that came closest, and what is left in the bad case.] <span class="cls">ข้อเท็จจริง<a class="tag t-fact" href="#appA">F00</a></span></li>
+    <li><b>[Name]:</b> [Claim. Today, what is left in the worst scenario, the closest risk.] <span class="cls">[weight] · ข้อเท็จจริง<a class="tag t-fact" href="#appA">F00</a></span></li>
   </ol>
 
-  <h3 class="unproven">ตัวเลขดีวันนี้ แต่ยังไม่พิสูจน์</h3>
+  <h3 class="unproven">ดีวันนี้ รอพิสูจน์</h3>
   <ol>
-    <li><b>[Name]:</b> [The figure today, what the bad case does to it, and the measure, level and report that would prove it.] <span class="cls">คำนวณ<a class="tag t-der" href="#appA">D00</a></span></li>
+    <li><b>[Name]:</b> [Claim. The measure, level and report that would prove it.] <span class="cls">[weight] · คำนวณ<a class="tag t-der" href="#appA">D00</a></span></li>
   </ol>
 
   <h3 class="weak">ข้อเสีย</h3>
   <ol>
-    <li><b>[Name]:</b> [What is already worse or certain to come, how far, and when.] <span class="cls">ประมาณการ<a class="tag t-est" href="#appA">E00</a></span></li>
+    <li><b>[Name]:</b> [Claim. The input it changes, from and to, or why it cannot be sized.] <span class="cls">[weight] · [timing] · [model or cushion] · ประมาณการ<a class="tag t-est" href="#appA">E00</a></span></li>
   </ol>
 
   <div class="callout">
-    <div class="ctitle">ผลต่อคำตัดสิน</div>
-    <p>[verdict_effect: does the verdict stand if only the first list is counted?]</p>
+    <div class="ctitle">ฝั่งไหนหนักกว่า: [side]</div>
+    <p><b>ข้อที่ตัดสิน:</b> [Deciding point, and why.]</p>
+    <p><b>เอาไปคำนวณต่อ:</b> [Base-case level of the measure, and the added cushion.]</p>
+    <p><b>คำตัดสิน:</b> [Verdict.] <b>ดูต่อ:</b> [Measure, level, report.]</p>
   </div>
 </section>
 

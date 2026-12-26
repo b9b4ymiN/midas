@@ -39,8 +39,11 @@ Read `references/pipeline-contract.md` before handoffs. Layer 0 precedes Layer 1
   `<pack_name>.json` the moment its layer completes, then:
 
   ```bash
-  python scripts/validate_pack.py run/<TICKER>-<DATE>/ --stage <pack_just_written>
+  python scripts/validate_pack.py run/<TICKER>-<DATE>/ --stage <pack_just_written> --require-lists
   ```
+
+  `--require-lists` refuses a thesis pack without `strengths_weaknesses`. Leave it
+  out only to re-check a run finished before that field existed.
 
   A non-zero exit stops the pipeline until the named fields are resolved.
   Carrying packs only in working memory is how a required field goes missing
@@ -88,7 +91,7 @@ Verify explicitly:
 12. Does the verdict carry a review date, the event that settles it, and what would force an earlier look?
 13. Does the chart stage, crossed with the business life-cycle stage, agree or disagree — and if it disagrees, has that been read as information rather than resolved by preference?
 14. Did the accumulation gate decide the plan's existence, and where it blocked, does the report stop at the verdict with the unblock conditions stated?
-15. Is every listed strength still true in a bad case that starts from the latest reported period and combines the risks this run found, with everything else moved to the unproven or weakness list?
+15. Is every listed strength still true in every scenario, the worst of which starts from the latest reported period and combines all the risks this run found? Is the heavier side named with the point that decides it, and does each weakness reach either the growth figure or the cushion, never both?
 
 If a thesis-critical answer remains unknown, preserve `UNRESOLVED`, reduce certainty, and surface the next evidence needed.
 

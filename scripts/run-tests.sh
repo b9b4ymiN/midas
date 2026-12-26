@@ -17,7 +17,7 @@ for t in $(find skills -path '*/tests/test_*.sh' | sort); do
 done
 
 # One list, used both to run pytest and to check that it covers every test file.
-PYTEST_DIRS="skills/midas/tests skills/compounder/tests skills/har-to-api/tests skills/pipeline/report-storytelling/tests skills/stock-grill/tests skills/quality-equity-research/tests"
+PYTEST_DIRS="skills/midas/tests skills/compounder/tests skills/har-to-api/tests skills/pipeline/report-storytelling/tests skills/pipeline/investment-synthesis/tests skills/stock-grill/tests skills/quality-equity-research/tests"
 
 for d in $PYTEST_DIRS; do
   run "pytest $d" python3 -m pytest -q "$d"

@@ -1,7 +1,8 @@
-# V1.5.0 — Strengths that hold in the bad case
+# V1.5.0 — Strengths and weaknesses, weighed
 
-- The P05 final report carries three numbered lists after its executive summary: strengths that hold in the bad case, numbers that are good today but not proven, and weaknesses, then what they do to the verdict (`references/strengths-weaknesses.md`, the same file in every midas line).
-- A verdict that rests on an unproven number is said to, and WATCHLIST_WAIT_FOR_EVIDENCE is proposed at G5. The gate validator does not check the lists; the P05 reviewer does.
+- The P05 final report says what the company is facing, tests it in a few scenarios on one business measure, and lists strengths that hold in every scenario, numbers that are good today but not proven, and weaknesses. It then names the heavier side and the point that decides it (`references/strengths-weaknesses.md`, the same file on every midas line).
+- A weakness that can be sized goes into the model; one that cannot adds points to the mandate's minimum MOS. Never both.
+- `validate_gate.py` checks the lists at P05 (`scripts/strengths_weaknesses.py`), finds them in the final report, and holds INVESTMENT_CANDIDATE to the raised MOS. A manifest without the `strengths_weaknesses` key, made before this version, is warned about and stays valid.
 
 # V1.4.0 — midas line 3
 

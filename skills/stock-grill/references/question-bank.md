@@ -46,7 +46,7 @@ The full question set for each round. Read at the start of each round. Terms are
 - ❓ Q1: _"Your fair value is X% terminal value — is this terminal growth/margin realistic vs the 10-year history?"_ ➡️ recommended: compare to the historical average of that metric.
 - ❓ Q2: _"If [the most sensitive input] is wrong by 20% — fair value = ? Do you still hold at this price?"_ ➡️ recommended: compute before deciding.
 - ❓ Q3: _"Which assumption feels 'hoped' rather than 'calculated'?"_ ➡️ recommended: the one with no historical anchor.
-- ❓ Q4: _"Does the bad case behind the listed strengths start from the latest reported period and land clearly below it, with every business risk in §7 counted or named as not counted?"_ ➡️ recommended: if not, treat the strengths as unproven and read the thesis again without them.
+- ❓ Q4: _"Does the worst scenario behind the listed strengths hold every business risk in §7, does each strength still have something left in it, and would another point decide which side is heavier if you had to argue the other way?"_ ➡️ recommended: a missing risk or a point that does not hold means the strength is unproven; read the thesis again without it.
 
 **Find yourself:** the 10-year historical average of the sensitive input · peer median · how far above/below history the assumption sits.
 

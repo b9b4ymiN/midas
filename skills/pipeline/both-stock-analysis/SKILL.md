@@ -350,7 +350,7 @@ Pull Steps 2–4.5 into a decision. Read and follow the **`investment-synthesis`
 - **From Step 4** — the recent-quarter execution read and the upcoming-quarter setup (is the stock priced for perfection or for pessimism?).
 - **From Step 4.5** — the TradingView chart image, technical condition, entry zone, stop, target(s), R-multiple, timing verdict, and invalidation level.
 
-It first selects the **Key Investment Insight**, then produces: a one-paragraph **thesis** in Damodaran's voice; a probability-weighted Bull/Base/Bear **scenario timeline** (~12 / 24 / 36 mo) with expected value; a **conditional investment plan** (entry vs fair value, margin of safety, sizing & staging, conviction-builders, thesis-breakers, horizon) tailored to the setup archetype; the **key risks** ranked by impact; and **three numbered lists**: strengths that hold in the bad case, numbers that are good today but not proven, and weaknesses.
+It first selects the **Key Investment Insight**, then produces: a one-paragraph **thesis** in Damodaran's voice; a probability-weighted Bull/Base/Bear **scenario timeline** (~12 / 24 / 36 mo) with expected value; a **conditional investment plan** (entry vs fair value, margin of safety, sizing & staging, conviction-builders, thesis-breakers, horizon) tailored to the setup archetype; the **key risks** ranked by impact; and **three numbered lists**, checked by `investment-synthesis/scripts/strengths_weaknesses.py`: strengths that hold in every scenario, numbers that are good today but not proven, and weaknesses, with the heavier side and the point that decides it. **A failed check stops Step 5.** A sized weakness that the valuation does not hold yet goes back to Step 3; one that cannot be sized raises the required margin of safety.
 
 Anchor every target to the Step-3 fair value and its drivers — do not invent prices the valuation doesn't support. The plan is conditional, never a buy/sell command. Restate the **not-financial-advice** disclaimer here.
 
@@ -401,6 +401,16 @@ Hand `stock-grill` the HTML file Step 6 produced:
 python skills/stock-grill/scripts/read_report.py [TICKER]_BF-Report.html \
   --manifest report-storytelling/report-manifest.json --strict
 ```
+
+The same run confirms the report shows the lists that passed their check in Step 5:
+
+```bash
+python skills/pipeline/investment-synthesis/scripts/strengths_weaknesses.py strengths_weaknesses.json \
+  --in-report [TICKER]_BF-Report.html --lang <th|en>
+```
+
+A report finished before the lists existed has no such file: skip this check and say that its
+strengths were not tested.
 
 R0-BIND (`--manifest`) refuses any figure in the HTML that is not a claim in Step
 5.5's pack. When it fires, add the figure upstream as a claim (or remove it from

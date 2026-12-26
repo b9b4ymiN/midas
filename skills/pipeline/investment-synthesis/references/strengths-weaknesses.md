@@ -1,94 +1,164 @@
 # Strengths, unproven numbers, weaknesses
 
-Read this when the research is finished and before the verdict is written. It says how to sort what the research found into three numbered lists a reader can take in at a glance, and what a point must survive before it may be called a strength.
+Read this when the research is finished and before the verdict is written. It says how to show a reader what the company is facing, sort what the research found into three numbered lists, weigh the two sides, and carry the answer into the numbers.
 
-Copies of this file ship in `compounder-grill`, `investment-synthesis` and `quality-equity-research` and must stay identical. Each research line keeps its own verdict words.
+Copies of this file and of `scripts/strengths_weaknesses.py`, which enforces it, ship on every midas research line and must stay identical. Each line keeps its own verdict words.
 
 ## The rule
 
-**A strength is something that is still true in the bad case. A good number that the report's own risks could take away is not a strength; it still has to be proven.**
+**A strength is something that is still true in every scenario, the worst one included. A good number that the report's own risks could take away is not a strength; it still has to be proven. The two sides are weighed, never counted.**
 
-A list of strengths taken from today's figures repeats the best year back to the reader. The report has already found what could end that year, so the sorting has to use it.
+## Step 1: what the company is facing
 
-## Step 1: build one bad case
+Say it in one to three sentences, then test the business in two to five scenarios on **one business measure**: profit per unit, a margin, return on equity for a bank. Not a price, and not a valuation input such as a discount rate. This is not the Bull/Base/Bear price path.
 
-Do this once, before sorting anything, so every point meets the same test.
+1. **Start from the latest reported period.** Start from anything longer only when one period cannot stand for the year (a strongly seasonal business), say why, and put the latest figure on the same footing beside it.
+2. **List every material business risk the report itself found**, one line per cause. For each, ask how much is already inside the starting figure: none, part or all. Count only the part that is not in it yet.
+3. **Size what is left** from the report's own figures, or from something that already happened to this company or a peer. An unconfirmed figure is never counted.
+4. **Write the scenarios:**
+   - `COPES`: the company handles it, wholly or partly. Relief such as passing a tax on goes here only, as `offset`, with who says so. Always include it, so the reader sees both directions.
+   - `PRESSURE`, up to three: part of the risks land.
+   - `WORST`: all the risks together, with no rescue.
+5. **In `WORST`, answer every risk**: its effect, or `0` with the reason it costs nothing, or `null` with the reason it cannot be sized.
 
-1. **Pick the measure the business lives on**: profit per unit, a margin, return on equity for a bank. Not a valuation input such as a discount rate, and not a price.
-2. **Start from the latest reported period**, a quarter or a half-year, whichever the company reports. Start from anything longer only when one period cannot stand for the year (a strongly seasonal business), say why, and still write the latest period's figure beside it on the same footing.
-3. **List every material business risk the report itself found**: tax, competitors, customers leaving, price cuts, funding, regulation.
-4. **For each risk, ask how much of it is already inside the starting figure**: none, part or all. Count only the part that is not in it yet. A tax that began in the last month of a quarter is one third in.
-5. **Size what is left** from the report's own figures, or from something that has already happened to this company or a peer, such as half of this year's price fall again, after taking out anything counted on its own line. Name the basis and call it an estimate.
-6. **Add the effects together.** Risks that can happen at the same time are tested at the same time. If two cannot both happen, say why and keep the worse one.
-7. **Do not credit a rescue that has not been seen**, such as passing a tax on to customers, unless a reported period already shows it.
+**A business that barely moves.** When `WORST` ends within 5% of the latest figure, that is either a resilient business or a test that stressed nothing. It is accepted when the test starts from the latest figure and every risk is sized and has a `reason` why so little is lost (a pass-through clause, a hedge, a long contract). Never make a risk harsher to get past the check.
 
-**Check:** the bad case must be clearly worse than the latest reported figure. If it lands on or near that figure, it describes today, and an effect was counted from an old base.
+*Hypothetical example, not a real company.* A coffee-machine maker earned 100 per machine last year and 80 in the latest quarter. A new tax costs 12 per machine and 3 of that is already in the quarter; a rival's price cuts could cost another 10. Wrong: 100 − 12 − 10 = 78, which starts from the old year and lands on today. Right: 80 − 9 − 10 = 61.
 
-*Hypothetical example, not a real company.* A coffee-machine maker earned 100 per machine last year and 80 in the latest quarter. A new tax costs 12 per machine and 3 of that is already in the quarter. A rival's price cuts could cost another 10.
-- Wrong: 100 − 12 − 10 = 78. It starts from the old year and lands almost on today's 80.
-- Right: 80 − 9 − 10 = 61.
-
-**A risk that cannot be sized** is named beside the bad case as not counted, with the reason, and the reader is told that the real bad case could be worse. If nothing can be sized, there is no bad case: say so, and the first list stays empty.
+If nothing can be sized, set `test.status` to `UNRESOLVED` with a `reason`; the first list then stays empty.
 
 ## Step 2: sort every point into one list
 
 | List | What belongs in it |
 |---|---|
-| **1. Strengths that hold in the bad case** | Passes the test for its kind, below, with all the risks at once |
-| **2. Good today, not proven** | True now, but it fails that test, or a risk that was not counted bears directly on it (a cushion follows its own test for that) |
-| **3. Weaknesses** | Already getting worse beyond its usual range, already certain to come, or a standing fault |
+| **1. Strengths in every scenario** | Passes the test for its kind, below |
+| **2. Good today, not proven** | True now, but fails that test, or a risk nobody could size bears on it. Say what would prove it: a measure, a level, and the report that will show it |
+| **3. Weaknesses** | Already worse, still to come, or a standing fault. Every risk that costs something in `WORST`, or could not be sized, is carried by exactly one weakness |
 
-Write each point with today's figure first, then test it by its kind:
-
-| Kind of point | It holds when |
+| Kind of strength | It holds when |
 |---|---|
-| **A level**: a return, a margin, a growth rate, a payout | The level as written is still there. A 40% return that falls to 25% fails, even if 25% is still good. Do not rewrite it as "above 15%" to make it pass |
-| **A cushion**: net cash, low debt, long contracts | Something useful is left after the bad case has used it. Work the same risks through to its own figure, over the horizon the report uses, and show what is left. If a risk to it was not counted, say how large that risk must be to use the cushion up; it holds only if that size is hard to believe |
-| **A position**: size, low cost, a brand, a licence | It protected the measure from Step 1 the last time that measure was under pressure. Being the largest is a fact; if profit per unit fell anyway, size did not protect it |
+| `LEVEL`: a return, a margin, a growth rate | It is still within 5% of today's level in `WORST`. A 40% return that falls to 25% fails, even if 25% is still good |
+| `CUSHION`: net cash, low debt, long contracts | Something is left above the `limit` in `WORST`, and `limit_reason` says why the limit sits there |
+| `POSITION`: size, low cost, a brand, a licence | The measure from Step 1 held within 5% the last time it was under pressure (`before`, `after`). Being the largest is a fact; if profit per unit fell anyway, size did not protect it |
 
-- **Growth, payout and return usually rest on the same profit** and fall with it. Within a list, points with one cause are one point, not three.
-- **What only management says**, plans and targets included, is never a strength. If it matters it goes to list 2.
-- **The share price is on none of the lists.** A low price is not a strength of the business, and a fallen price is not a weakness of it.
-- **What the report does not know** is not a weakness. It stays with the report's open questions.
-- Each point appears once. Do not balance the lists. If one strength survives, show one. If none does, write that none does.
+- **One cause is one point.** Falling margin, falling return and falling growth from the same tax are one weakness. A risk sits under one weakness, a figure carries one strength.
+- **What only management says** is never a strength.
+- **The share price is on none of the lists**, multiples and dividend yield included. Cheap is not a strength of the business.
+- **What the report does not know** is an open question, not a weakness.
+- Do not balance the lists. If no strength survives, the first list says so.
 
-## Step 3: write the lists
+## Step 3: weigh each point
 
-Open with the bad case in one or two sentences: the starting figure and its period, what was added, and the result. Add one sentence naming any risk that was not counted. Then three numbered lists, in this order, one point per line:
+- **Weight** is the effect on profit or on the tested measure: `LARGE` from about 20%, `MEDIUM` from about 5%, `SMALL` below that. A weakness that cannot be sized is `NOT_SIZED`. The script refuses a weight lower than what the weakness costs in `WORST`.
+- **Timing**, for weaknesses: `HAPPENED` or `COMING`. Coming includes a risk that may not land; the claim says how likely.
+- **Fatal**: could this point alone end the company, such as debt due that it cannot refinance or a licence it cannot operate without? Answer it for every weakness.
 
-`number. **Name in a few words:** what it means, then the figure and what its list requires. Label`
+**Which side is heavier.** Name the side and the one point that decides it. A fatal weakness decides, whatever the strengths. Otherwise the deciding point must weigh at least as much as the heaviest point on the other side. An unproven number carries nothing. Nine small weaknesses do not outweigh one large strength by being nine.
 
-- **List 1 also says** which risk came closest to breaking the point, and what is left of it in the bad case.
-- **List 2 also says** what would prove it: a measure, a level, and the report that will show it.
-- **List 3 also says** how far it has gone, or when it lands.
+## Step 4: carry it into the numbers, once
 
-Keep a line to two short sentences. The working stays in the body or the appendix.
-
-**The label says how sure today's figure is.** What is left in the bad case is always an estimate, and the opening sentence says so once.
-
-| Label | Thai | Use for |
+| The weakness | Where it goes | Never also |
 |---|---|---|
-| fact | ข้อเท็จจริง | what the report's evidence records as a fact |
-| calculated | คำนวณ | worked out from facts |
-| estimate | ประมาณการ | worked out with an assumption, which is named. Someone's forecast or an inference is labelled this way too, in list 2 or 3 only |
-| management says | ผู้บริหารพูด | list 2 or 3 only |
-| not confirmed | ยังไม่ยืนยัน | list 2 or 3 only |
+| Can be sized | `MODEL`: growth, margin or another input, with `from` and `to` (`better_when: lower` for a cost or a loss ratio) | the safety margin, or a higher Bear probability for the same cause |
+| Cannot be sized | `SAFETY`: more margin of safety, with `why_not_sized` | the model |
 
-Thai headings: **ข้อดีที่ยืนได้แม้ในฉากแย่** · **ตัวเลขดีวันนี้ แต่ยังไม่พิสูจน์** · **ข้อเสีย**. English headings: **Strengths that hold in the bad case** · **Good today, not proven** · **Weaknesses**.
+- `handoff.base_case_value` is the level of the measure the base case uses. When any risk is sized it is worse than the starting figure, no better than the `to` of a `model_input` on the same measure, and no worse than `WORST`. A company that is already improving may go above that, short of `COPES`, with `improvement_reason` naming what already shows it.
+- `handoff.safety.points` is how much the unsized weaknesses add to the margin of safety the line already requires, in percentage points, with a reason. It is 0 when there are none. On the compounding line, which sets no price, it is a `GROWTH_CUSHION`: points taken off the growth the accumulation plan may lean on.
+- If the verdict rests on list 2, go back to the step that owns the verdict and judge it again by that step's own rules. On a finished report, say that it needs judging again and leave it unchanged until the user agrees. The lists never change a verdict by themselves.
 
-## Step 4: say what it does to the verdict
+## Step 5: check, print, and check the report
 
-Close with one to three sentences: **does the verdict still stand if only list 1 is counted?**
+Write the JSON below in the report's language, then:
 
-- If it does, say which strength carries it.
-- If it rests on list 2, name the point and what must be proven. While the report is still being written, go back to the step that owns the verdict and judge it again by that step's own rules. On a finished report, say that the verdict needs judging again and leave it unchanged until the user agrees. The lists never change a verdict by themselves.
+```bash
+python scripts/strengths_weaknesses.py lists.json --render th
+python scripts/strengths_weaknesses.py lists.json --in-report report.html --lang th
+```
 
-## Before handing off
+On the compounding line the script is in `future-compounder/scripts/` and reads `compounder_thesis_pack.json` directly.
 
-1. Does the bad case start from the latest reported period, and is it clearly worse than that period?
-2. Is any effect counted that the starting figure already holds?
-3. Is every material business risk either counted or named as not counted?
-4. Does each strength pass the test for its kind with all of those risks at once?
-5. Does every line in list 2 say what would prove it, and does every line carry a label?
+The first refuses the lists or prints them as Markdown. Carry the printed text over as it stands, headings and figures included; only evidence markers (a link such as `F01`) and list numbers may be added. The second finds every printed line in the finished report, whole and in order, and refuses anything added in between. Fix the research, not the JSON, when a check fails.
+
+*Hypothetical example, not a real company:*
+
+```json
+{
+  "company": "Example Coffee Machines",
+  "as_of": "2026-12-20",
+  "facing": "It sells more machines and earns less on each one, and a new tax is only partly in the figures.",
+  "test": {
+    "status": "RESOLVED",
+    "measure": "profit per machine", "unit": "baht", "better_when": "higher",
+    "latest_period": "2026-Q3", "latest_period_end": "2026-09-30", "latest_value": 80,
+    "risks": [
+      {"id": "tax", "risk": "new tax", "already_in_base": "part", "class": "ESTIMATE"},
+      {"id": "rival", "risk": "rival price cuts", "already_in_base": "none", "class": "ESTIMATE"},
+      {"id": "ban", "risk": "export ban", "already_in_base": "none", "class": "UNVERIFIED",
+       "reason": "no profit split by country is disclosed"}
+    ],
+    "scenarios": [
+      {"role": "COPES", "name": "Half the tax is passed on, better machine mix", "effects": {"tax": -4.5},
+       "offset": 6, "value": 81.5, "basis": "mix gain seen in the last two quarters"},
+      {"role": "PRESSURE", "name": "No tax is passed on", "effects": {"tax": -9}, "value": 71,
+       "basis": "the nine months of tax not yet in the quarter"},
+      {"role": "WORST", "name": "No tax is passed on and the rival cuts prices",
+       "effects": {"tax": -9, "rival": -10, "ban": null}, "value": 61,
+       "basis": "the rival's last price cut cost 10 per machine"}
+    ]
+  },
+  "strengths": [
+    {"name": "Net cash", "claim": "The company owes less than it holds", "class": "FACT", "weight": "LARGE",
+     "closest_risk": "rival", "unsized_risks": "an export ban would have to cost 300 million before the cash is gone",
+     "test": {"kind": "CUSHION", "figure": "net cash", "unit": "million baht", "today": 500, "worst": 300,
+              "limit": 0, "limit_reason": "below zero it would need to borrow"}}
+  ],
+  "unproven": [
+    {"name": "Return on capital", "claim": "40% today, about 30% in the worst scenario", "class": "DERIVED",
+     "weight": "LARGE",
+     "proven_by": {"measure": "return on capital", "level": "above 35%", "report": "FY2027 results, with the tax in full"}}
+  ],
+  "weaknesses": [
+    {"name": "Tax not fully in yet", "claim": "Three quarters of it is still to come", "class": "ESTIMATE",
+     "weight": "MEDIUM", "timing": "COMING", "fatal": false, "risks": ["tax"],
+     "goes_to": "MODEL", "model_input": {"input": "profit per machine", "from": 80, "to": 71}},
+    {"name": "Profit per machine is falling", "claim": "Down from 100 last year as rivals cut prices", "class": "FACT",
+     "weight": "LARGE", "timing": "HAPPENED", "fatal": false, "risks": ["rival"],
+     "goes_to": "MODEL", "model_input": {"input": "machine sales growth (%)", "from": 12, "to": 8}},
+    {"name": "Export markets", "claim": "A ban is being discussed", "class": "UNVERIFIED",
+     "weight": "NOT_SIZED", "timing": "COMING", "fatal": false, "risks": ["ban"],
+     "goes_to": "SAFETY", "why_not_sized": "no profit split by country is disclosed"}
+  ],
+  "weighing": {"heavier": "WEAKNESSES", "deciding": "Profit per machine is falling",
+               "why": "It has already happened and the return on capital rests on it. Nothing here ends the company.",
+               "verdict": "Watch"},
+  "handoff": {"base_case_value": 71, "base_case_reason": "the tax lands in full",
+              "safety": {"kind": "MARGIN_OF_SAFETY", "points": 5, "reason": "the export ban cannot be sized"}},
+  "watch": {"measure": "profit per machine", "level": "above 75", "report": "2027-Q1 results"}
+}
+```
+
+`class` is the evidence class of today's figure. The reader sees it as a word:
+
+| Class | English | Thai | A strength may carry it |
+|---|---|---|---|
+| `FACT` | fact | ข้อเท็จจริง | yes |
+| `DERIVED` | calculated | คำนวณ | yes |
+| `ESTIMATE` | estimate | ประมาณการ | yes |
+| `ASSUMPTION`, `INFERENCE`, `MARKET_EXPECTATION` | estimate | ประมาณการ | no |
+| `MANAGEMENT_CLAIM` | management says | ผู้บริหารพูด | no |
+| `UNVERIFIED` | not confirmed | ยังไม่ยืนยัน | no |
+
+Thai headings: **ข้อดีที่ยืนได้ทุกฉาก** · **ดีวันนี้ รอพิสูจน์** · **ข้อเสีย** · **ฝั่งไหนหนักกว่า**. English headings: **Strengths in every scenario** · **Good today, not proven** · **Weaknesses** · **Which side is heavier**.
+
+## What the script cannot see
+
+A reviewer still asks:
+
+1. Is the latest figure really the latest, and is each figure true?
+2. Is every material risk in the test, a quiet one included?
+3. Do two risks with different names share one cause?
+4. Is a cushion's `limit` honest, and does the claim agree with its own numbers?
+5. Is a weakness marked not fatal really survivable?
+6. Is a return that fell called a `CUSHION` to get past the `LEVEL` test?
 
 Research and educational output only. Not financial advice.

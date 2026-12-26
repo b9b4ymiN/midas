@@ -9,6 +9,10 @@ try:
     import midas_route as mr
 except ImportError:
     sys.exit('validate_gate: scripts/midas_route.py is missing; copy it from another midas skill (check_routing.py RT6 lists them)')
+try:
+    import strengths_weaknesses as lists
+except ImportError:
+    sys.exit('validate_gate: scripts/strengths_weaknesses.py is missing; copy it from another midas skill (check_routing.py RT9 lists them)')
 
 LINE='quality-equity-research'
 
@@ -66,6 +70,25 @@ def route_check(g, valid_paths):
     if route is not None and not errs: errs=mr.route_errors(route,[LINE])
     return (route if not errs else None),errs
 
+def lists_check(g, valid_paths, lang):
+    """P05 strengths, unproven numbers and weaknesses (references/strengths-weaknesses.md).
+    Returns (safety points the unsized weaknesses add, errors, warnings). A manifest made
+    before the field existed has no key and is warned about; the current template has it."""
+    if 'strengths_weaknesses' not in g:
+        return 0,[],['no strengths_weaknesses: made before V1.5, so its strengths were not tested against the worst scenario']
+    rel=g['strengths_weaknesses']
+    if not isinstance(rel,str) or rel not in valid_paths:
+        return 0,['missing hashed strengths_weaknesses (V1.5: the lists of the final report)'],[]
+    try: sw=json.loads(valid_paths[rel].read_text(encoding='utf-8-sig'))
+    except (ValueError,OSError) as e: return 0,[f'{rel}: {e}'],[]
+    day=str(g.get('as_of') or '')[:10]; errs,warns=lists.check(sw,day)
+    if isinstance(sw,dict) and sw.get('as_of')!=day: errs.append(f"as_of {sw.get('as_of')} is not this gate's {day}")
+    report=g.get('final_report')
+    if not errs and lang and isinstance(report,str) and report in valid_paths:
+        try: errs=lists.in_report(sw,valid_paths[report].read_text(encoding='utf-8'),lang)
+        except (ValueError,OSError) as e: errs=[f'{report}: {e}']
+    return (0 if errs else sw['handoff']['safety']['points']),errs,warns
+
 def run_checks(checks):
     errors=[]; results=[]; seen=set()
     for c in checks:
@@ -80,7 +103,7 @@ def run_checks(checks):
     return results,errors
 
 def validate_gate(g, root):
-    root=Path(root).resolve(); errors=[]; stage=g.get('stage')
+    root=Path(root).resolve(); errors=[]; warnings=[]; extra_mos=0; stage=g.get('stage')
     def load(rel):
         p=(root/rel).resolve()
         if not p.is_relative_to(root) or not p.is_file(): raise ValueError(f'invalid/missing artifact {rel}')
@@ -128,6 +151,9 @@ def validate_gate(g, root):
             if isinstance(rel,str) and rel in valid_paths:
                 try: errors.extend('language: '+e for e in reader_language_errors(valid_paths[rel],lang,rel))
                 except (OSError,UnicodeError) as e: errors.append(f'language: {rel}: {e}')
+    if stage=='P05':
+        extra_mos,list_errs,warnings=lists_check(g,valid_paths,route['language'] if route else None)
+        errors.extend('lists: '+e for e in list_errs)
     evidence_start=len(errors)
     source_rows=[]; claims=[]; data=[]
     try:
@@ -179,6 +205,7 @@ def validate_gate(g, root):
                 if m.get('fair_value_reference')=='conservative_base_range_lower_bound' and not equal(x['fair_value'],x['base_fair_value_low']): errors.append('fair value reference mismatch')
                 mos=v.margin_of_safety(x['price'],x['fair_value']); ret=v.scenario_return(x['price'],x['exit_price'],x['dividends'],x['months'])['annualized_return']
                 if mos<m['minimum_mos'] or ret<m['minimum_annualized_return']: errors.append('investment mandate threshold failed')
+                elif mos<m['minimum_mos']+extra_mos/100-1e-9: errors.append(f"MOS {mos:.1%} is below the mandate's {m['minimum_mos']:.0%} plus {extra_mos:g} points for the weaknesses that could not be sized")
                 if any(g.get('investment_tests',{}).get(k)!='PASS' for k in m['mandatory_tests']): errors.append('investment test failed')
         except (KeyError,ValueError,OSError,TypeError) as e: errors.append(f'mandate: {e}')
     # Source and calculation proof must pass before report consistency is evaluated.
@@ -187,7 +214,7 @@ def validate_gate(g, root):
         proof['ok']=False
         proof['errors'].extend('invalid proof prerequisite: '+e for e in proof_input_errors)
     errors.extend('proof: '+e for e in proof['errors'])
-    consistency=validate_consistency(g,valid_paths,proof,claims,results)
+    consistency=validate_consistency(g,valid_paths,proof,claims,results,extra_mos)
     errors.extend('consistency: '+e for e in consistency['errors'])
     if not consistency['ok']: errors.append('report consistency not passed: '+consistency['status'])
     # Every previous checkpoint must be listed and revalidated against current artifacts.
@@ -202,10 +229,11 @@ def validate_gate(g, root):
             if not result['ok']: raise ValueError('upstream not verified: '+'; '.join(result['errors']))
             if prior.get('analytical_outcome')=='CONDITIONAL_PASS' and stage not in prior.get('permitted_next_tasks',[]): raise ValueError('outside conditional scope')
         except (KeyError,ValueError,OSError,TypeError) as e: errors.append(f'{upstream}: {e}')
-    return {'ok':not errors,'errors':errors,'calculation_results':results,'downstream_allowed':not errors and stage!='P05','proof_status':'PASSED_RECEIPT_CHECKS' if proof['ok'] else 'FAILED','consistency_status':consistency['status'] if not consistency['ok'] else 'PASSED','scope':'receipt integrity, arithmetic and report numeric bindings; source authenticity, semantic support, exclusions and approval require review'}
+    return {'ok':not errors,'errors':errors,'warnings':warnings,'calculation_results':results,'downstream_allowed':not errors and stage!='P05','proof_status':'PASSED_RECEIPT_CHECKS' if proof['ok'] else 'FAILED','consistency_status':consistency['status'] if not consistency['ok'] else 'PASSED','scope':'receipt integrity, arithmetic and report numeric bindings; source authenticity, semantic support, exclusions and approval require review'}
 
 def main():
     p=argparse.ArgumentParser(); p.add_argument('manifest'); p.add_argument('--root',required=True); a=p.parse_args()
+    if hasattr(sys.stdout,'reconfigure'): sys.stdout.reconfigure(encoding='utf-8',errors='replace')
     try: out=validate_gate(json.loads(Path(a.manifest).read_text(encoding='utf-8')),a.root)
     except (ValueError,TypeError,KeyError,OSError,AttributeError) as e: out={'ok':False,'errors':[str(e)],'downstream_allowed':False}
     print(json.dumps(out,ensure_ascii=False,indent=2,allow_nan=False)); return int(not out['ok'])

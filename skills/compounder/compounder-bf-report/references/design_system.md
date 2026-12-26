@@ -146,7 +146,7 @@ The binding leg is the most decision-relevant row on the page and is the only on
 
 ### The three lists
 
-Strengths that hold in the bad case, good today but not proven, weaknesses. It sits after the verdict panel as three real `<ol>` lists, so a screen reader and a copy-paste both keep the numbers. Each heading has a coloured rule (good, warn, risk); the lines themselves stay in body ink. The class is written out beside its marker in `.cls`.
+What the company is facing with its scenario table, then strengths in every scenario, good today but not proven, and weaknesses, then which side is heavier. It sits after the verdict panel. The three lists are real `<ol>` lists, so a screen reader and a copy-paste both keep the numbers. Each heading has a coloured rule (good, warn, risk); the lines themselves stay in body ink. Weight, timing, destination and evidence class close the line in `.cls`.
 
 ```css
 .balance ol{margin:0 0 8px;padding-left:26px;}
@@ -156,7 +156,7 @@ Strengths that hold in the bad case, good today but not proven, weaknesses. It s
 .balance h3.holds{border-left-color:var(--good);}
 .balance h3.unproven{border-left-color:var(--warn);}
 .balance h3.weak{border-left-color:var(--risk);}
-.cls{font-size:13px;color:var(--ink-2);white-space:nowrap;}
+.cls{font-size:13px;color:var(--ink-2);}
 ```
 
 ### Evidence markers

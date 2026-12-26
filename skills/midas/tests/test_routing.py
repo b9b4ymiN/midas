@@ -30,7 +30,12 @@ FILES = ("scripts/check_routing.py", "skills/midas/SKILL.md", "skills/midas/refe
          "skills/compounder/compounder-grill/references/strengths-weaknesses.md",
          "skills/pipeline/investment-synthesis/SKILL.md",
          "skills/pipeline/investment-synthesis/references/strengths-weaknesses.md",
-         "skills/quality-equity-research/references/strengths-weaknesses.md")
+         "skills/quality-equity-research/references/strengths-weaknesses.md",
+         "skills/pipeline/investment-synthesis/scripts/strengths_weaknesses.py",
+         "skills/compounder/future-compounder/scripts/strengths_weaknesses.py",
+         "skills/quality-equity-research/scripts/strengths_weaknesses.py")
+
+SW_SCRIPTS = FILES[-3:]
 
 SW_SKILLS = ("skills/compounder/compounder-grill", "skills/pipeline/investment-synthesis",
              "skills/quality-equity-research")
@@ -473,3 +478,14 @@ def test_skill_must_point_to_the_strengths_rule(repo, skill):
                  encoding="utf-8")
     rc, out = run(repo)
     assert rc == 1 and f"RT9 {skill}/SKILL.md does not point" in out
+
+
+@pytest.mark.parametrize("script", SW_SCRIPTS)
+def test_strengths_check_copies_must_exist_and_be_identical(repo, script):
+    with (repo / script).open("a", encoding="utf-8") as f:
+        f.write("\nNEAR = 1\n")
+    rc, out = run(repo)
+    assert rc == 1 and "RT9" in out and "differs from" in out
+    (repo / script).unlink()
+    rc, out = run(repo)
+    assert rc == 1 and f"RT9 missing {script}" in out
