@@ -1,0 +1,43 @@
+{
+  "company": "บริษัทน้ำประปาสมมติ",
+  "as_of": "2026-12-20",
+  "facing": "บริษัทสมมติ ไม่ใช่บริษัทจริง ค่าไฟและค่าแรงแพงขึ้น แต่สัญญาให้ปรับค่าน้ำตามต้นทุนได้เกือบหมด",
+  "test": {
+    "status": "RESOLVED",
+    "measure": "อัตรากำไรจากการดำเนินงาน", "unit": "%", "better_when": "higher",
+    "latest_period": "ไตรมาส 3 ปี 2569", "latest_period_end": "2026-09-30", "latest_value": 40,
+    "risks": [
+      {"id": "power", "risk": "ค่าไฟขึ้น", "already_in_base": "part", "class": "DERIVED",
+       "reason": "สัญญาให้ส่งต่อค่าไฟได้ 90% ตามสูตรที่ใช้จริงปี 2565"},
+      {"id": "volume", "risk": "โรงงานใช้น้ำน้อยลง", "already_in_base": "none", "class": "ESTIMATE",
+       "reason": "ลูกค้าต้องจ่ายขั้นต่ำ 85% ของปริมาณตามสัญญา"},
+      {"id": "wage", "risk": "ค่าแรงขั้นต่ำขึ้น", "already_in_base": "full", "class": "FACT",
+       "reason": "ปรับขึ้นตั้งแต่ ก.ค. จึงอยู่ในไตรมาสนี้ครบแล้ว"}
+    ],
+    "scenarios": [
+      {"role": "COPES", "name": "ส่งต่อค่าไฟได้ครบ", "effects": {}, "value": 40, "basis": "สูตรในสัญญา"},
+      {"role": "WORST", "name": "ค่าไฟขึ้นและโรงงานใช้น้ำขั้นต่ำ", "effects": {"power": -0.6, "volume": -0.9, "wage": 0},
+       "value": 38.5, "basis": "ส่วนที่ส่งต่อไม่ได้ 10% และปริมาณขั้นต่ำ 85%"}
+    ]
+  },
+  "strengths": [
+    {"name": "กำไรต่อรายได้นิ่ง", "claim": "สัญญาส่งต่อต้นทุนได้", "class": "DERIVED", "weight": "LARGE", "closest_risk": "volume",
+     "test": {"kind": "LEVEL", "figure": "อัตรากำไรจากการดำเนินงาน", "unit": "%", "today": 40, "worst": 38.5}},
+    {"name": "สัมปทานรายเดียวในพื้นที่", "claim": "ลูกค้าไม่มีทางเลือกอื่นถึงปี 2582", "class": "FACT", "weight": "MEDIUM", "closest_risk": "volume",
+     "test": {"kind": "POSITION", "when": "ค่าไฟแพงปี 2565", "before": 40, "after": 39.2}}
+  ],
+  "unproven": [],
+  "weaknesses": [
+    {"name": "โตช้า", "claim": "พื้นที่บริการขยายไม่ได้ และโรงงานใหม่ลดลง", "class": "FACT", "weight": "SMALL", "timing": "HAPPENED",
+     "fatal": false, "risks": ["volume"], "goes_to": "MODEL",
+     "model_input": {"input": "รายได้โตต่อปี (%)", "from": 4, "to": 2}},
+    {"name": "ค่าไฟส่งต่อไม่ครบ", "claim": "รับไว้เอง 10%", "class": "DERIVED", "weight": "SMALL", "timing": "COMING",
+     "fatal": false, "risks": ["power"], "goes_to": "MODEL",
+     "model_input": {"input": "อัตรากำไร (%)", "from": 40, "to": 39.4}}
+  ],
+  "weighing": {"heavier": "STRENGTHS", "deciding": "กำไรต่อรายได้นิ่ง",
+    "why": "ความเสี่ยงทุกตัวรวมกันกินกำไรไปไม่ถึง 5%", "verdict": "ผ่าน"},
+  "handoff": {"base_case_value": 39.4, "base_case_reason": "ค่าไฟส่วนที่ส่งต่อไม่ได้",
+    "safety": {"kind": "MARGIN_OF_SAFETY", "points": 0}},
+  "watch": {"measure": "อัตรากำไรจากการดำเนินงาน", "level": "ไม่ต่ำกว่า 38%", "report": "งบปี 2569"}
+}

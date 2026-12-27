@@ -49,6 +49,22 @@ Each research line answers one question. The list lives in `references/lines.jso
   - Quotations and code are set aside, but may be at most half as long as the report's own prose.
   - Not judged: text inside images, Thai written in Latin letters (romanised Thai counts as English), and English Title Case headings with no small words (they read as names).
 
+## Strengths and weaknesses (one rule for every finished report)
+
+Every finished report says what the company is facing, tests it in a few scenarios on one business measure, and shows three numbered lists: **strengths in every scenario**, **good today, not proven**, and **weaknesses**. It then says which side is heavier, by weight and never by count, and which point decides it. A good number the report's own risks could take away is unproven, not a strength.
+
+Each weakness reaches the numbers once: into the model when it can be sized, into a wider safety margin when it cannot.
+
+The rule is `references/strengths-weaknesses.md` and the check is `strengths_weaknesses.py`, both copied byte for byte on each line (`scripts/check_routing.py` RT9 fails CI if the copies differ):
+
+| Line | Sorted in | Checked by | Shown in |
+|---|---|---|---|
+| `both-stock-analysis` | `investment-synthesis` Step 6 | its own script, Steps 5 and 7 | `bf-report`, Executive Summary, after the thesis |
+| `future-compounder` | `compounder-grill`, as `strengths_weaknesses` in the thesis pack | `validate_pack.py --require-lists` | `compounder-bf-report`, after the verdict panel |
+| `quality-equity-research` | P05 | `validate_gate.py` | `Final_Investment_Report.md`, after the executive summary |
+
+A run finished before the lists existed stays valid with a warning.
+
 The repo has five layers:
 - **Valuation pipeline** (`skills/pipeline/`) — `both-stock-analysis` orchestrates 12 construction sub-skills (`business-narrative` → `business-drivers` → `earnings-quality` → `company-valuation` → `peer-impact` → `earnings-recap`/`earnings-preview` → `growth-outlook` → `bf-tech-analysis` → `investment-synthesis` → `report-storytelling` → `bf-report`) over one shared `har-to-api` snapshot, then hands the finished report to `stock-grill`.
 - **Compounding pipeline** (`skills/compounder/`) — `future-compounder` orchestrates 6 sub-skills (`business-identity-scope` → `market-growth-intelligence` → `business-economic-engine` → `reinvestment-runway` → `compounder-grill` → `compounder-bf-report`) to judge whether the next dollar of reinvested capital still earns well, and for how long.

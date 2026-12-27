@@ -1,0 +1,44 @@
+{
+  "company": "Example Airline (invented)",
+  "as_of": "2026-12-20",
+  "facing": "An invented company. Planes are full and margins are the best in the region, but a large bond falls due in eight months and the banks have not agreed to replace it.",
+  "test": {
+    "status": "RESOLVED",
+    "measure": "operating margin", "unit": "%", "better_when": "higher",
+    "latest_period": "2026-Q3", "latest_period_end": "2026-09-30", "latest_value": 18,
+    "risks": [
+      {"id": "fuel", "risk": "fuel price rise", "already_in_base": "part", "class": "ESTIMATE"},
+      {"id": "bond", "risk": "bond refinancing", "already_in_base": "none", "class": "FACT",
+       "reason": "it is a question of survival, not of margin, and no bank terms exist"}
+    ],
+    "scenarios": [
+      {"role": "COPES", "name": "Fuel holds and fares rise", "effects": {}, "offset": 1, "value": 19, "basis": "fares booked for next quarter"},
+      {"role": "WORST", "name": "Fuel rises again", "effects": {"fuel": -5, "bond": null}, "value": 13, "basis": "the last fuel rise cost 5 points"}
+    ]
+  },
+  "strengths": [
+    {"name": "Route rights", "claim": "It holds most slots at the main airport", "class": "FACT", "weight": "LARGE", "closest_risk": "fuel",
+     "unsized_risks": "the slots stay with the operator even in a restructuring",
+     "test": {"kind": "POSITION", "when": "2022 fuel spike", "before": 15, "after": 15.5}},
+    {"name": "Seats sold ahead", "claim": "Cash is collected before the flight", "class": "FACT", "weight": "MEDIUM", "closest_risk": "fuel",
+     "unsized_risks": "customers would have to stop booking for five months to use it up",
+     "test": {"kind": "CUSHION", "figure": "months of sales collected ahead", "unit": "months", "today": 5, "worst": 4, "limit": 2, "limit_reason": "suppliers are paid at two months"}},
+    {"name": "Young fleet", "claim": "No large plane order is due", "class": "FACT", "weight": "MEDIUM", "closest_risk": "fuel",
+     "unsized_risks": "the planes are leased, so the bond has no claim on them",
+     "test": {"kind": "LEVEL", "figure": "average plane age", "unit": "years", "today": 4, "worst": 4, "better_when": "lower"}}
+  ],
+  "unproven": [],
+  "weaknesses": [
+    {"name": "Bond due in August 2027", "claim": "It is four times the cash on hand", "class": "FACT", "weight": "NOT_SIZED",
+     "timing": "COMING", "fatal": true, "fatal_reason": "without a new loan it cannot repay", "risks": ["bond"],
+     "goes_to": "SAFETY", "why_not_sized": "no bank terms exist yet"},
+    {"name": "Fuel is not hedged", "claim": "A rise lands in full", "class": "FACT", "weight": "LARGE",
+     "timing": "COMING", "fatal": false, "risks": ["fuel"],
+     "goes_to": "MODEL", "model_input": {"input": "operating margin (%)", "from": 18, "to": 15}}
+  ],
+  "weighing": {"heavier": "WEAKNESSES", "deciding": "Bond due in August 2027",
+    "why": "It can end the company while every strength is still true.", "verdict": "Do not pass until it is refinanced"},
+  "handoff": {"base_case_value": 15, "base_case_reason": "part of the fuel rise",
+    "safety": {"kind": "MARGIN_OF_SAFETY", "points": 20, "reason": "survival cannot be priced yet"}},
+  "watch": {"measure": "bond", "level": "refinanced in full", "report": "a signed loan announcement"}
+}

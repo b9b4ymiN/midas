@@ -165,7 +165,8 @@ def verify_strict_decision(g, decision, mandate, results):
         if item['kind']=='MONITOR_ONLY' and not item.get('not_entry_reason'): raise ValueError('monitoring level not distinguished from entry')
     return cap
 
-def validate_consistency(g,paths,proof,claims,results):
+def validate_consistency(g,paths,proof,claims,results,extra_mos=0):
+    """extra_mos: points the P05 lists add to the mandate's MOS for weaknesses nobody could size."""
     if not proof['ok']: return {'ok':False,'status':'NOT_RUN_PROOF_FAILED','errors':[]}
     errors=[]
     try:
@@ -201,6 +202,7 @@ def validate_consistency(g,paths,proof,claims,results):
         if linked!=set(known): raise ValueError('material claims not mapped to final reports')
         if g['stage']=='P05':
             mandate=json.loads(paths[g['mandate']].read_text(encoding='utf-8'))
+            if extra_mos: mandate=dict(mandate,minimum_mos=mandate['minimum_mos']+extra_mos/100)
             verify_strict_decision(g,report['decision'],mandate,results)
     except (ValueError,TypeError,KeyError,IndexError,OSError,AttributeError,ArithmeticError) as e: errors.append(str(e))
     return {'ok':not errors,'status':'CHECKED','errors':errors}

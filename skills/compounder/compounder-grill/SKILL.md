@@ -9,7 +9,7 @@ description: Use when a compounding thesis exists and must survive attack before
 
 Turn all upstream evidence—including `market_growth_pack`—into a falsifiable compounder thesis. The job is not to reward attractive narratives; it is to determine what the evidence permits us to believe after both inside-view and **base rate** challenge.
 
-Read `references/falsification-tests.md`, `references/base-rates.md`, `references/evidence-ladder.md`, `references/hurdle-rates.md`, `references/potential-rubric.md`, `references/confidence-rubric.md`, and `references/reverse-reality-check.md`.
+Read `references/falsification-tests.md`, `references/base-rates.md`, `references/evidence-ladder.md`, `references/hurdle-rates.md`, `references/potential-rubric.md`, `references/confidence-rubric.md`, `references/reverse-reality-check.md`, and `references/strengths-weaknesses.md`.
 
 ## Required synthesis
 
@@ -23,6 +23,7 @@ Then:
 5. Test repeatability, including **product-cycle** dependence where growth must be recreated through successive launches rather than retained cohorts/units.
 6. Run all applicable falsification tests.
 7. Perform the **reverse** **10x** business-reality check; 100x is optional stress and is **not a prediction or valuation**.
+8. Say what the company is facing, test it in a few scenarios, and sort the findings into **strengths that hold in every scenario**, **numbers that are good today but not proven**, and **weaknesses**, with `references/strengths-weaknesses.md`, before the classifications below are settled. Weigh the two sides and name the point that decides. Carry a sized weakness into `durable_growth` or the leg it hits; an unsized one into `handoff.safety` as a `GROWTH_CUSHION`, never both. Where the worst scenario takes a leg below the level its rating needs, rate that leg again. A number that is unproven only because the record is short or a risk could not be sized bears on Evidence Maturity and Confidence, by their own rubrics, and never lowers Potential.
 
 ## Required classifications
 
@@ -55,7 +56,7 @@ Produce the thesis pack exactly as defined in the pipeline contract, including s
 
 ## DoD
 
-The thesis must answer: whether the category/share/channel/geographic growth thesis survives adversarial review; what must be true for exceptional compounding; what outside view challenges it; how mature the evidence is; whether per-share/scale/funding/repeatability economics support the engine; whether the reverse reality check is plausible; what one or two developments would most seriously break the thesis; and when the verdict must be looked at again. A **bull-only** conclusion fails DoD, and so does a verdict with no review date.
+The thesis must answer: whether the category/share/channel/geographic growth thesis survives adversarial review; what must be true for exceptional compounding; what outside view challenges it; how mature the evidence is; whether per-share/scale/funding/repeatability economics support the engine; whether the reverse reality check is plausible; what one or two developments would most seriously break the thesis; which strengths are still true in every scenario, which side is heavier and which point decides it; and when the verdict must be looked at again. A **bull-only** conclusion fails DoD, and so does a verdict with no review date.
 
 **STOP:** Do not perform broad new research unless a critical contradiction cannot be adjudicated from existing packs. Do not perform valuation or write the BF report.
 

@@ -64,6 +64,7 @@ Two consequences:
 | # | The question | Thai form | Carries v2 sections |
 |---|---|---|---|
 | — | **Opening** — no heading | "สรุปให้ก่อน" | 1 |
+| — | **Verdict panel, then the three lists**: what is it facing, and which side is heavier? | กำลังเผชิญอะไร ฝั่งไหนหนักกว่า? | `strengths_weaknesses` |
 | 1 | **What does this company actually sell, and to whom?** | เขาทำเงินจากอะไร? | 2 |
 | 2 | **Where does the growth come from — a growing market, or share taken from someone else?** | การเติบโตมาจากไหน — ตลาดโต หรือแย่งของคนอื่นมา? | 3, 4, 5, 6, 7, 8 |
 | 3 | **What does a new dollar put into this business earn?** | เงินที่ใส่เพิ่มไป ได้กำไรกลับมาเท่าไร? | 9, 10, 11, 12 |
@@ -345,6 +346,39 @@ compounding is limited by opportunity rather than by quality.
 
 ---
 
+## The three lists
+
+From `strengths_weaknesses` in the thesis pack, directly after the verdict panel and
+before movement 1. `strengths_weaknesses.py --render` prints the block; carry it over in
+this order:
+
+1. **What the company is facing**: one to three sentences, then the scenario table on one
+   business measure, today first and the worst last, and any risk that was not counted.
+2. **ข้อดีที่ยืนได้ทุกฉาก** (Strengths in every scenario). Each line shows today's figure,
+   what is left in the worst scenario and the risk that comes closest. Where none
+   survived, the list is the one sentence saying so.
+3. **ดีวันนี้ รอพิสูจน์** (Good today, not proven). Each line says what would prove it.
+4. **ข้อเสีย** (Weaknesses). Each line says whether it has happened or is coming, and
+   whether it went into the growth figure or the cushion.
+5. **ฝั่งไหนหนักกว่า** (Which side is heavier), the deciding point, what goes into the
+   numbers, the verdict and what to watch.
+
+Each list is numbered, one point per line: a bold name, a colon, what it means, then the
+figures, the weight and the class written out beside its marker (F ข้อเท็จจริง, D คำนวณ,
+E, X and I ประมาณการ, M ผู้บริหารพูด, U ยังไม่ยืนยัน), because here how sure we are is half
+of what the reader came for. That is the marker of Rule 4 with its word next to it, not
+the bracketed form.
+
+The lists repeat figures on purpose, so they do not count toward Rule 6. They add no
+figure the movements or appendices do not carry, and they never replace the article:
+bullets stay out of the article summary, and prose stays out of the lists.
+
+The share price appears in none of them. A run finished before the thesis pack carried
+this field leaves the block out and says in Appendix E that the strengths were not
+tested against a worst scenario.
+
+---
+
 ## The review schedule
 
 From `review_schedule` in the thesis pack. The reader must leave knowing three
@@ -580,7 +614,10 @@ Answer these. A "no" is a rewrite, not a note.
     buy or sell anywhere in the document?
 14. Does every chart caption say whether the image was captured or drawn, and does
     every asset in the file start with `data:` rather than `http`?
-15. On a 360px-wide screen: does the first viewport avoid sideways scrolling, does
+15. Does every strength in the first list say what is left of it in the worst scenario,
+    is the heavier side named with the point that decides it, and does
+    `strengths_weaknesses.py --in-report` find the lists in the file?
+16. On a 360px-wide screen: does the first viewport avoid sideways scrolling, does
     the table of contents start collapsed, does it open on the first tap, and does
     it close again?
 

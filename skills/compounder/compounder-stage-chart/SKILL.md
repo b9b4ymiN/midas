@@ -54,7 +54,7 @@ Where the TradingView capture tool is available, use it and record `source: TRAD
 Serialize `stage_pack.json` into the run directory, then:
 
 ```bash
-python skills/compounder/future-compounder/scripts/validate_pack.py run/<TICKER>-<DATE>/ --stage stage_pack
+python skills/compounder/future-compounder/scripts/validate_pack.py run/<TICKER>-<DATE>/ --stage stage_pack --require-lists
 ```
 
 Append to the Evidence Ledger — every price figure carries its source, the bar interval, and the as-of date, exactly as a filing figure would.

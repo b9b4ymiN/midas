@@ -11,6 +11,7 @@ Usage
     python scripts/validate_pack.py run/GULF-2026-08-21/market_growth_pack.json
     python scripts/validate_pack.py run/GULF-2026-08-21/          # whole run
     python scripts/validate_pack.py run/GULF-2026-08-21/ --stage economic_engine_pack
+    python scripts/validate_pack.py run/GULF-2026-08-21/ --require-lists   # a new run
 
 Exit code 0 = the pack may be handed downstream; 1 = it may not.
 
@@ -320,7 +321,38 @@ def check_review_schedule(pack: Dict[str, Any]) -> Tuple[List[str], List[str]]:
     return errors, warns
 
 
-def validate(pack_name: str, pack: Dict[str, Any]) -> Tuple[List[str], List[str]]:
+def _vendored(module: str):
+    """A script vendored beside this file (an installed skill gets only its own
+    folder; scripts/check_routing.py keeps the copies identical)."""
+    import importlib.util
+    here = os.path.dirname(os.path.abspath(__file__))
+    spec = importlib.util.spec_from_file_location(f"{module}_fc", os.path.join(here, f"{module}.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)  # type: ignore[union-attr]
+    return mod
+
+
+def check_strengths_weaknesses(pack: Dict[str, Any], required: bool = False) -> Tuple[List[str], List[str]]:
+    """The scenarios, the three lists, which side is heavier and the hand-off.
+
+    The checks are strengths_weaknesses.py, the same file on every research line;
+    the rules are compounder-grill/references/strengths-weaknesses.md. A run
+    finished before the field existed is warned about; a new run is validated
+    with --require-lists, which refuses a pack without it.
+    """
+    top = "strengths_weaknesses"
+    sw = pack.get(top)
+    if _empty(sw):
+        note = (f"{top} is absent: the report cannot show which strengths hold in every "
+                f"scenario, or which side is heavier")
+        return ([note], []) if required else ([], [note + ". A new run is checked with --require-lists"])
+    rs = pack.get("review_schedule")
+    as_of = rs.get("as_of") if isinstance(rs, dict) else None
+    errors, warns = _vendored("strengths_weaknesses").check(sw, as_of or "", "GROWTH_CUSHION")
+    return [f"{top}: {e}" for e in errors], [f"{top}: {w}" for w in warns]
+
+
+def validate(pack_name: str, pack: Dict[str, Any], require_lists: bool = False) -> Tuple[List[str], List[str]]:
     """Return (errors, warnings)."""
     errors: List[str] = []
     warns: List[str] = []
@@ -590,6 +622,10 @@ def validate(pack_name: str, pack: Dict[str, Any]) -> Tuple[List[str], List[str]
         errors.extend(rs_errors)
         warns.extend(rs_warns)
 
+        sw_errors, sw_warns = check_strengths_weaknesses(pack, require_lists)
+        errors.extend(sw_errors)
+        warns.extend(sw_warns)
+
         cls = pack.get("compounder_class")
         if isinstance(cls, str) and cls.strip() and cls.strip() not in COMPOUNDER_CLASSES:
             errors.append(
@@ -664,7 +700,7 @@ def load(path: str) -> Tuple[str, Dict[str, Any]]:
     return name, doc
 
 
-def run_dir(path: str, stage: str | None) -> int:
+def run_dir(path: str, stage: str | None, require_lists: bool = False) -> int:
     found = {}
     for fn in sorted(os.listdir(path)):
         if fn.endswith(".json"):
@@ -680,9 +716,32 @@ def run_dir(path: str, stage: str | None) -> int:
             print(f"           downstream layers may not run without it")
             rc = 1
             continue
-        rc |= report(found[pack_name])
+        rc |= report(found[pack_name], require_lists)
     rc |= check_ledger_growth(found, target)
+    rc |= check_extra_cushion(found, target)
     return rc
+
+
+def check_extra_cushion(found: Dict[str, str], target: List[str]) -> int:
+    """The points for weaknesses nobody could size reach the plan that was written."""
+    if not {"compounder_thesis_pack", "accumulation_pack"} <= set(target) & set(found):
+        return 0
+    try:
+        thesis, plan = load(found["compounder_thesis_pack"])[1], load(found["accumulation_pack"])[1]
+    except (OSError, json.JSONDecodeError):
+        return 0  # already reported by report()
+    sw = thesis.get("strengths_weaknesses")
+    if _empty(sw) or plan.get("gate") != "PASSED":
+        return 0
+    points = (((sw.get("handoff") or {}).get("safety") or {}).get("points")
+              if isinstance(sw, dict) and isinstance(sw.get("handoff"), dict) else None)
+    used = plan.get("extra_cushion")
+    if isinstance(points, (int, float)) and isinstance(used, (int, float)) and abs(used - points / 100) < 1e-9:
+        return 0
+    print(f"[FAIL]    accumulation_pack.extra_cushion={used!r} does not carry the thesis pack's "
+          f"{points!r} points")
+    print("           run plan_math.py with --extra-cushion <points / 100> and copy its extra_cushion")
+    return 1
 
 
 def check_ledger_growth(found: Dict[str, str], target: List[str]) -> int:
@@ -720,13 +779,13 @@ def check_ledger_growth(found: Dict[str, str], target: List[str]) -> int:
     return rc
 
 
-def report(path: str) -> int:
+def report(path: str, require_lists: bool = False) -> int:
     try:
         name, pack = load(path)
     except (OSError, json.JSONDecodeError) as e:
         print(f"[ERROR]   {path}: {type(e).__name__}: {e}")
         return 1
-    errors, warns = validate(name, pack)
+    errors, warns = validate(name, pack, require_lists)
     if errors:
         print(f"[FAIL]    {name}")
         for e in errors:
@@ -738,20 +797,9 @@ def report(path: str) -> int:
     return 1 if errors else 0
 
 
-def _route_module():
-    """midas_route.py, vendored beside this file (an installed skill gets only
-    its own folder; scripts/run-tests.sh keeps the copies identical)."""
-    import importlib.util
-    here = os.path.dirname(os.path.abspath(__file__))
-    spec = importlib.util.spec_from_file_location("midas_route_fc", os.path.join(here, "midas_route.py"))
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)  # type: ignore[union-attr]
-    return mod
-
-
 def check_route(run: str) -> int:
     """The run's route.json says this is a future-compounder run."""
-    mr = _route_module()
+    mr = _vendored("midas_route")
     path = os.path.join(run, "route.json")
     route, errors = mr.load_route(path)
     if route is not None:
@@ -770,12 +818,16 @@ def main() -> int:
     ap.add_argument("path", help="a pack .json, or a run directory")
     ap.add_argument("--stage", choices=PIPELINE,
                     help="validate the pipeline only up to this pack")
+    ap.add_argument("--require-lists", action="store_true",
+                    help="refuse a thesis pack without strengths_weaknesses (every new run)")
     args = ap.parse_args()
+    if hasattr(sys.stdout, "reconfigure"):   # a Windows console may not take Thai
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
     if os.path.isdir(args.path):
-        rc = check_route(args.path) | run_dir(args.path, args.stage)
+        rc = check_route(args.path) | run_dir(args.path, args.stage, args.require_lists)
     else:
-        rc = check_route(os.path.dirname(os.path.abspath(args.path))) | report(args.path)
+        rc = check_route(os.path.dirname(os.path.abspath(args.path))) | report(args.path, args.require_lists)
 
     print()
     print("PASS — pack(s) may be handed downstream" if rc == 0

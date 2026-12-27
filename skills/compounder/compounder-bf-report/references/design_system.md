@@ -144,6 +144,21 @@ The three axes reported separately, a row per leg, the binding leg marked, and t
 
 The binding leg is the most decision-relevant row on the page and is the only one highlighted. A reader who sees only "Strong" cannot tell a business whose returns are excellent but whose runway is closing from one where every leg is strong.
 
+### The three lists
+
+What the company is facing with its scenario table, then strengths in every scenario, good today but not proven, and weaknesses, then which side is heavier. It sits after the verdict panel. The three lists are real `<ol>` lists, so a screen reader and a copy-paste both keep the numbers. Each heading has a coloured rule (good, warn, risk); the lines themselves stay in body ink. Weight, timing, destination and evidence class close the line in `.cls`.
+
+```css
+.balance ol{margin:0 0 8px;padding-left:26px;}
+.balance li{margin:0 0 10px;padding-left:4px;}
+.balance li::marker{font-family:var(--mono);font-size:13px;color:var(--ink-3);}
+.balance h3{border-left:3px solid var(--line);padding-left:10px;}
+.balance h3.holds{border-left-color:var(--good);}
+.balance h3.unproven{border-left-color:var(--warn);}
+.balance h3.weak{border-left-color:var(--risk);}
+.cls{font-size:13px;color:var(--ink-2);}
+```
+
 ### Evidence markers
 
 Superscript class letters linked to Appendix A — **F** fact · **D** derived · **M** management claim · **E** estimate or assumption · **X** market expectation · **U** unverified. Never the bracketed inline form in the body.

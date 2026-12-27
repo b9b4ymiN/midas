@@ -12,7 +12,7 @@ Three, always, each a range with the condition that defines it.
 
 | Band | Defined by | What it says |
 |---|---|---|
-| **Accumulate** | at or below the price at which the market's implied growth equals the engine's durable growth **less the archetype's cushion** | The price is asking for less than the business has shown, with room to spare |
+| **Accumulate** | at or below the price at which the market's implied growth equals the engine's durable growth **less the archetype's cushion** and any points the thesis pack adds for weaknesses nobody could size | The price is asking for less than the business has shown, with room to spare |
 | **Hold, do not chase** | between that price and the price at which implied growth exceeds durable growth by the archetype's stretch | The price asks for roughly what the business does. Hold what you own; do not build |
 | **Too demanding** | above that | The price assumes growth the work did not find evidence for |
 

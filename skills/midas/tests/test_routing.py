@@ -25,7 +25,20 @@ FILES = ("scripts/check_routing.py", "skills/midas/SKILL.md", "skills/midas/refe
          "skills/compounder/compounder-bf-report/scripts/midas_route.py",
          "skills/compounder/compounder-accumulation-plan/SKILL.md",
          "skills/quality-equity-research/SKILL.md",
-         "skills/quality-equity-research/scripts/midas_route.py")
+         "skills/quality-equity-research/scripts/midas_route.py",
+         "skills/compounder/compounder-grill/SKILL.md",
+         "skills/compounder/compounder-grill/references/strengths-weaknesses.md",
+         "skills/pipeline/investment-synthesis/SKILL.md",
+         "skills/pipeline/investment-synthesis/references/strengths-weaknesses.md",
+         "skills/quality-equity-research/references/strengths-weaknesses.md",
+         "skills/pipeline/investment-synthesis/scripts/strengths_weaknesses.py",
+         "skills/compounder/future-compounder/scripts/strengths_weaknesses.py",
+         "skills/quality-equity-research/scripts/strengths_weaknesses.py")
+
+SW_SCRIPTS = FILES[-3:]
+
+SW_SKILLS = ("skills/compounder/compounder-grill", "skills/pipeline/investment-synthesis",
+             "skills/quality-equity-research")
 
 
 @pytest.fixture
@@ -439,3 +452,40 @@ def test_skill_under_qer_folder_belongs_to_qer(repo):
     add_skill(repo, "skills/quality-equity-research/helper/SKILL.md", "Gives a fair value for the stage.")
     rc, out = run(repo)
     assert rc == 1 and "belongs to quality-equity-research" in out, out
+
+
+# --- RT9: one rule for strengths and weaknesses on every line ---------------
+
+@pytest.mark.parametrize("skill", SW_SKILLS)
+def test_strengths_rule_copies_must_be_identical(repo, skill):
+    with (repo / skill / "references/strengths-weaknesses.md").open("a", encoding="utf-8") as f:
+        f.write("\nA high return is always a strength.\n")
+    rc, out = run(repo)
+    assert rc == 1 and "RT9" in out and "differs from" in out
+
+
+@pytest.mark.parametrize("skill", SW_SKILLS)
+def test_strengths_rule_cannot_go_missing(repo, skill):
+    (repo / skill / "references/strengths-weaknesses.md").unlink()
+    rc, out = run(repo)
+    assert rc == 1 and f"RT9 missing {skill}" in out
+
+
+@pytest.mark.parametrize("skill", SW_SKILLS)
+def test_skill_must_point_to_the_strengths_rule(repo, skill):
+    p = repo / skill / "SKILL.md"
+    p.write_text(p.read_text(encoding="utf-8").replace("references/strengths-weaknesses.md", "x"),
+                 encoding="utf-8")
+    rc, out = run(repo)
+    assert rc == 1 and f"RT9 {skill}/SKILL.md does not point" in out
+
+
+@pytest.mark.parametrize("script", SW_SCRIPTS)
+def test_strengths_check_copies_must_exist_and_be_identical(repo, script):
+    with (repo / script).open("a", encoding="utf-8") as f:
+        f.write("\nNEAR = 1\n")
+    rc, out = run(repo)
+    assert rc == 1 and "RT9" in out and "differs from" in out
+    (repo / script).unlink()
+    rc, out = run(repo)
+    assert rc == 1 and f"RT9 missing {script}" in out

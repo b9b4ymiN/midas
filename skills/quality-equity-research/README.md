@@ -1,4 +1,4 @@
-# Quality Equity Research v1.4.0
+# Quality Equity Research v1.5.0
 
 Skill เดียวสำหรับวิเคราะห์หุ้นทุกตลาด โดยแบ่งงานเป็น 5 stages ที่มีคู่มือและ gate แยกกัน ไม่ใช่ 5 skills. ใช้หลัก progressive disclosure ของ Agent Skills (https://agentskills.io/specification): โหลด `SKILL.md` และ reference เฉพาะที่จำเป็น.
 

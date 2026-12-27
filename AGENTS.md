@@ -12,6 +12,7 @@
 - **Path is cosmetic** — the `name` in frontmatter is the key the CLI uses; nesting is allowed up to 3 levels deep
 - **SKILL.md ≤ ~500 lines** — beyond that, split into `references/*.md` with "when-to-read" pointers; use the thin-SKILL / fat-reference split (see `investment-research-workflow`)
 - **Reference files:** topic-named lowercase-hyphen `.md` in `references/`, each with a single purpose; reference them from SKILL.md via relative path + a condition for when to read
+- **Shared rule and its check:** `references/strengths-weaknesses.md` is vendored byte-identical in compounder-grill, investment-synthesis and quality-equity-research, and `scripts/strengths_weaknesses.py` in investment-synthesis, future-compounder and quality-equity-research (`scripts/check_routing.py` RT9). Edit one, then copy it over the others.
 
 ## Language
 

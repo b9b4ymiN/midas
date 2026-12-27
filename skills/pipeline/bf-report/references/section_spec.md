@@ -7,6 +7,7 @@ Section map (TOC order):
 ```
 Cover / header
 Executive Summary            ← investment-synthesis + company-valuation
+                               (insight, verdict band, thesis, three lists)
 1  Business & Narrative      ← business-narrative
    1.1 Business model & income structure
    1.2 Moat & competitive position
@@ -35,6 +36,7 @@ The decision, up top, so a busy reader gets it in 15 seconds.
 - **Verdict band** (KPI band, 4–5 stat cards): choose cards that reinforce the key insight first, then blended fair value · current price · % upside/downside (color the delta) · conviction/stance lean · margin-of-safety required. Mark the most decision-relevant card `.warn`.
 - **Thesis** (callout): the one-paragraph thesis from `investment-synthesis` — what you pay, what you get, what must be true, the asymmetry.
 - One line pointing to where the supporting detail lives (e.g., "Valuation build in §3; scenarios in §5").
+- **Strengths, unproven numbers, weaknesses** (after the thesis): the block that `investment-synthesis` Step 6 printed, in its order: what the company is facing and the scenario table, *Strengths in every scenario*, *Good today, not proven*, *Weaknesses*, *Which side is heavier* (Thai report: *ข้อดีที่ยืนได้ทุกฉาก*, *ดีวันนี้ รอพิสูจน์*, *ข้อเสีย*, *ฝั่งไหนหนักกว่า*). One point per line, each with a bold name, its weight and its label. Keep the text word for word and add nothing inside the block, because Step 7 looks for every line; never move or reweigh a point. If the synthesis has no lists, ask for them instead of writing them here. Every figure in them is a claim in the Step 5.5 pack like any other.
 
 ## 1 Business & Narrative  (from `business-narrative`)
 This section renders the Narrative Brief in full — it is the story spine, so give it room. Five subsections, each its own anchor:

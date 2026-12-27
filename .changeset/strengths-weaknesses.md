@@ -1,0 +1,5 @@
+---
+"midas-skills": minor
+---
+
+Every finished report now says what the company is facing, tests it in two to five scenarios on one business measure, and shows three numbered lists: strengths in every scenario, good today but not proven, and weaknesses. Each point has a weight, each weakness says whether it happened or is coming and whether it could end the company, and the report names the heavier side and the point that decides it. A sized weakness goes into the model; one that cannot be sized widens the margin of safety (on the compounding line, the growth cushion of the accumulation plan: `plan_math.py --extra-cushion`). The rule is `references/strengths-weaknesses.md` and its check is `strengths_weaknesses.py`, both vendored byte-identical on the three research lines (`check_routing.py` RT9). The script also prints the lists in Thai or English and finds them in the finished report. `validate_pack.py --require-lists` and the P05 gate of quality-equity-research refuse a run without them; runs finished before stay valid with a warning. quality-equity-research holds INVESTMENT_CANDIDATE to the mandate's MOS plus the points added for unsized weaknesses.
