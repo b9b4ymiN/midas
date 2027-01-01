@@ -61,7 +61,7 @@ claude plugin marketplace add b9b4ymiN/midas
 claude plugin install midas-skills@midas
 ```
 
-Midas ยังไม่อยู่ใน plugin directory ทางการของ Anthropic จึงต้อง add marketplace จาก GitHub repo ก่อน เมื่อได้รับการอนุมัติแล้ว คำสั่งจะย่อเหลือ `claude plugin install midas-skills` (หรือ `/plugin install midas-skills` ในเซสชัน) หลังติดตั้งให้ **restart session** เพื่อให้ทักษะใหม่ปรากฏ วิธีนี้ติดตั้ง**ครบทั้ง 24 ทักษะ** ไม่มีตัวเลือกติดตั้งบางส่วนสำหรับ plugin — ถ้าต้องการเฉพาะบางทักษะ ให้ใช้วิธี `npx skills` ด้านล่าง
+Midas ยังไม่อยู่ใน plugin directory ทางการของ Anthropic จึงต้อง add marketplace จาก GitHub repo ก่อน เมื่อได้รับการอนุมัติแล้ว คำสั่งจะย่อเหลือ `claude plugin install midas-skills` (หรือ `/plugin install midas-skills` ในเซสชัน) หลังติดตั้งให้ **restart session** เพื่อให้ทักษะใหม่ปรากฏ วิธีนี้ติดตั้ง**ครบทั้ง 29 ทักษะ** ไม่มีตัวเลือกติดตั้งบางส่วนสำหรับ plugin — ถ้าต้องการเฉพาะบางทักษะ ให้ใช้วิธี `npx skills` ด้านล่าง
 
 ทักษะที่ติดตั้งด้วยวิธีนี้จะถูกเติมชื่อ plugin นำหน้า: router จะกลายเป็น `/midas-skills:midas` และทักษะที่ถูกอ้างถึงในเอกสารนี้ (เช่น `future-compounder`) จะเรียกจริงว่า `midas-skills:future-compounder`
 
@@ -221,6 +221,7 @@ Step 0: data snapshot (ทางเลือก ใช้ร่วมกับ�
 | “กราฟรายสัปดาห์และรายวันบอกอะไรเกี่ยวกับจังหวะ” | `bf-tech-analysis` |
 | “รวมงานวิจัยเป็น thesis และแผนแบบมีเงื่อนไขหนึ่งชุด” | `investment-synthesis` |
 | “สร้างงานวิจัยเป็นเอกสาร HTML แบบมืออาชีพ” | `bf-report` |
+| “อธิบายใหม่ง่ายๆ หน่อย” / “ตัวเลขนี้แปลว่าอะไร” | `/easy` |
 | “ลองทำลาย thesis ที่เสร็จแล้วนี้” | `stock-grill` |
 | “เรียกใช้กระบวนการ Minervini SEPA” | `minervini-sepa` |
 | “มี gamma squeeze ไหม” / “จะไปปักหมุดที่ไหนตอน expiry” | `option-flow` |
@@ -229,7 +230,7 @@ Step 0: data snapshot (ทางเลือก ใช้ร่วมกับ�
 
 ## รายการอ้างอิงทักษะ
 
-ปัจจุบัน repository มี **24 skills** เริ่มที่ router เมื่อคุณไม่แน่ใจ ใช้ orchestrator ตัวใดตัวหนึ่งในสองตัวสำหรับงานตั้งแต่ต้นจนจบ หรือเข้าถึง construction skill โดยตรงเมื่อต้องการคำตอบเฉพาะด้านหนึ่ง
+ปัจจุบัน repository มี **29 skills** เริ่มที่ router เมื่อคุณไม่แน่ใจ ใช้ orchestrator ตัวใดตัวหนึ่งในสองตัวสำหรับงานตั้งแต่ต้นจนจบ หรือเข้าถึง construction skill โดยตรงเมื่อต้องการคำตอบเฉพาะด้านหนึ่ง
 
 ### เริ่มที่นี่
 
@@ -268,6 +269,10 @@ Step 0: data snapshot (ทางเลือก ใช้ร่วมกับ�
 - **[compounder-stage-chart](./skills/compounder/compounder-stage-chart/SKILL.md)** — อ่านราคาหุ้นบนกราฟรายเดือนและรายสัปดาห์ ระบุว่าอยู่ในช่วงไหนมาตั้งแต่เมื่อไร แล้วเอามาไขว้กับช่วงชีวิตของตัวธุรกิจเอง ทำให้กรณีที่ธุรกิจกำลังทบต้นแต่ราคาไม่ไปไหน กลายเป็นคำถามที่ต้องตอบ ไม่ใช่เรื่องบังเอิญ — ไม่มีจุดเข้า จุดตัดขาดทุน หรือราคาเป้าหมาย
 - **[compounder-accumulation-plan](./skills/compounder/compounder-accumulation-plan/SKILL.md)** — ทำงานเฉพาะกับบริษัทที่ผ่านการตรวจเรื่องการทบต้นมาแล้ว และตอบว่าราคาวันนี้กำลังคาดหวังอะไรอยู่ แทนที่จะตอบว่าบริษัทควรมีมูลค่าเท่าไร โดยเทียบการเติบโตที่ฝังอยู่ในราคา กับการเติบโตที่ธุรกิจ แสดงให้เห็นแล้วว่าทำได้ ออกมาเป็นโซนราคาสามระดับและแผนแบบมีเงื่อนไข — ไม่มีมูลค่าที่เหมาะสม ไม่มีราคาเป้าหมาย และไม่มีคำสั่งให้ซื้อ
 - **[compounder-bf-report](./skills/compounder/compounder-bf-report/SKILL.md)** — เขียนงานวิจัยออกมาโดยติดป้ายกำกับทุกข้อความว่าเป็นหลักฐานระดับใด ย้อนกลับไปหาแหล่งต้นทางได้ และคงข้อมูลที่ยังขาดไว้ให้เห็น
+
+### อธิบายให้ง่าย
+
+- **[easy](./skills/easy/SKILL.md)** — อธิบายทีละเรื่องให้นักลงทุนมือใหม่เห็นภาพ ทำงานเฉพาะเมื่อพิมพ์เรียกเอง `/easy` เฉยๆ อธิบายข้อความล่าสุด ส่วน `/easy รายได้ BAY`, `/easy ข้อ 2` หรือวางข้อความต่อท้าย จะอธิบายเรื่องนั้น ถ้าเป็นหัวข้อจะค้นตัวเลขล่าสุดก่อน และเช็กว่าสองช่วงที่เทียบนับบริษัทชุดเดียวกัน ถ้าเป็นรายงานทั้งเล่มให้ใช้ `report-storytelling`
 
 ### การทบทวนแบบ Adversarial
 
@@ -321,6 +326,7 @@ bash skills/har-to-api/tests/smoke_live.sh TU bkk
 skills/
 ├── midas/                  router
 ├── har-to-api/             traceable and replayable data layer
+├── easy/                   short explanations for beginners (/easy)
 ├── pipeline/               valuation orchestrator plus 11 construction skills
 ├── compounder/             compounding orchestrator plus 6 construction skills
 ├── stock-grill/            adversarial review
