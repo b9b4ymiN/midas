@@ -62,7 +62,7 @@ claude plugin marketplace add b9b4ymiN/midas
 claude plugin install midas-skills@midas
 ```
 
-Midas is not yet listed in Anthropic's plugin directory, so add it by GitHub repo first; once it is listed there, this collapses to a single `claude plugin install midas-skills` (or `/plugin install midas-skills` inside a session). Restart your session afterward so the new skills appear. This installs all **28 skills** — there is no partial-install option for the plugin path; use the `npx skills` method below if you only want a few.
+Midas is not yet listed in Anthropic's plugin directory, so add it by GitHub repo first; once it is listed there, this collapses to a single `claude plugin install midas-skills` (or `/plugin install midas-skills` inside a session). Restart your session afterward so the new skills appear. This installs all **29 skills** — there is no partial-install option for the plugin path; use the `npx skills` method below if you only want a few.
 
 Skills installed this way are namespaced under the plugin: the router becomes `/midas-skills:midas`, and any skill named elsewhere in this document (e.g. `future-compounder`) resolves to `midas-skills:future-compounder`.
 
@@ -241,6 +241,7 @@ This line gives no one-shot finished report; use the valuation line for that, an
 | “What does the weekly and daily chart say about timing?” | `bf-tech-analysis` |
 | “Turn the research into one thesis and conditional plan.” | `investment-synthesis` |
 | “Render the research as a professional HTML document.” | `bf-report` |
+| “Explain that again, simply.” / “What does this figure mean?” | `/easy` |
 | “Try to break this finished thesis.” | `stock-grill` |
 | “Run the Minervini SEPA process.” | `minervini-sepa` |
 | “Is there a gamma squeeze?” / “where will it pin at expiry?” | `option-flow` |
@@ -249,7 +250,7 @@ New to the terminology? **DCF** values expected cash flows; **SOTP** values busi
 
 ## Skill reference
 
-The repository currently contains **28 skills**. Start with the router when you are uncertain; enter one of the three line skills for end-to-end work; reach a construction skill directly for one focused question.
+The repository currently contains **29 skills**. Start with the router when you are uncertain; enter one of the three line skills for end-to-end work; reach a construction skill directly for one focused question.
 
 ### Start here
 
@@ -289,6 +290,10 @@ The repository currently contains **28 skills**. Start with the router when you 
 - **[compounder-stage-chart](./skills/compounder/compounder-stage-chart/SKILL.md)** — reads the share price on monthly and weekly bars, dates the phase it has been in, and crosses that with where the business itself is in its life cycle, so a business that is compounding while its chart has gone nowhere shows up as a question rather than as a coincidence. It produces no entry, stop, or target.
 - **[compounder-accumulation-plan](./skills/compounder/compounder-accumulation-plan/SKILL.md)** — runs only for companies the compounding work cleared, and answers what today's price already assumes rather than what the company is worth: the growth baked into the price against the growth the engine has shown, turned into three price bands and a conditional plan. No fair value, no target price, no instruction to buy.
 - **[compounder-bf-report](./skills/compounder/compounder-bf-report/SKILL.md)** — writes the research up with every claim labelled by evidence type and traceable to an original source, and with the gaps left visible.
+
+### Explain simply
+
+- **[easy](./skills/easy/SKILL.md)** — explains one thing to a beginner investor, and runs only when you type it. `/easy` alone explains the latest message; `/easy BAY revenue`, `/easy point 2` or `/easy` followed by pasted text explains that. It looks a topic up first, and checks that both periods count the same companies before comparing them. For a whole report, use `report-storytelling`.
 
 ### Adversarial review
 
@@ -342,6 +347,7 @@ Respect provider terms and rate limits, and cross-check decision-critical figure
 skills/
 ├── midas/                  router
 ├── har-to-api/             traceable and replayable data layer
+├── easy/                   short explanations for beginners (/easy)
 ├── pipeline/               valuation orchestrator plus 11 construction skills
 ├── compounder/             compounding orchestrator plus 6 construction skills
 ├── quality-equity-research/ staged research line (five gated stages)
